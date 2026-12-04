@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "185494539695",
+    "project_id": "petcarehn",
+    "storage_bucket": "petcarehn.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:185494539695:android:e87eb32477b387e687f35a",
+        "android_client_info": {
+          "package_name": "com.uth.proyectofinal"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDqc5k7QB51vN7mxGWq1F_NZxDW0hy7p-c"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

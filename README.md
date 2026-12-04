@@ -222,13 +222,13 @@ Verifica:
 
 #### 5.1 Cliente Android
 
+El repositorio ya incluye `mobile/google-services.json`, correspondiente al proyecto **`petcarehn`**, para que la app compile con notificaciones sin pasos extra.
+
+Si vas a usar **tu propio proyecto de Firebase**:
+
 1. En [Firebase Console](https://console.firebase.google.com), crea o abre el proyecto.
 2. Agrega una app Android con el package **`com.uth.proyectofinal`**.
-3. Descarga `google-services.json` y colócalo en:
-
-```text
-mobile/google-services.json
-```
+3. Descarga `google-services.json`, reemplaza `mobile/google-services.json` y vuelve a compilar.
 
 #### 5.2 Servidor (.NET)
 
@@ -246,7 +246,9 @@ api/src/PetCare.Api/firebase-service-account.json
 Firebase__ServiceAccountPath=firebase-service-account.json
 ```
 
-> Ambos archivos están en `.gitignore` y **nunca deben subirse al repositorio**. Si no configuras la cuenta de servicio, la API solo registrará las notificaciones sin enviarlas.
+> `mobile/google-services.json` sí se versiona porque solo contiene la configuración pública del cliente (la misma que queda dentro del APK). Aun así, conviene restringir su API key en Google Cloud Console a las apps Android y a las APIs de Firebase.
+>
+> `firebase-service-account.json` **nunca debe subirse**: es la credencial privada del servidor y está en `.gitignore`. Si no configuras la cuenta de servicio, la API solo registrará las notificaciones sin enviarlas.
 
 ### 6. Ejecutar la app Android
 

@@ -15,7 +15,6 @@ local.properties
 **/.env
 **/node_modules/
 **/uploads/
-**/google-services.json
 **/firebase-service-account.json
 **/*-firebase-adminsdk-*.json
 **/appsettings.Production.json
