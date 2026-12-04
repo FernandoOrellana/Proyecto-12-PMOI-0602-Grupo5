@@ -16,6 +16,23 @@ Proyecto final del curso **PMOI-0602 — Grupo 5**.
 
 ---
 
+## ⚡ Inicio rápido (solo la app)
+
+Si solo quieres probar la app con la API desplegada:
+
+```bash
+git clone https://github.com/FernandoOrellana/Proyecto-12-PMOI-0602-Grupo5.git
+cd Proyecto-12-PMOI-0602-Grupo5
+./gradlew :mobile:assembleDebug
+adb install -r mobile/build/outputs/apk/debug/mobile-debug.apk
+```
+
+La app ya incluye `mobile/google-services.json` y usa la API de producción por defecto, así que **las notificaciones funcionan sin configurar Firebase**. Solo inicia sesión y acepta el permiso de notificaciones.
+
+> Para ejecutar el **backend localmente** sí necesitas la cuenta de servicio privada (`firebase-service-account.json`), que no se versiona por seguridad. Pídela al equipo o usa tu propio proyecto de Firebase.
+
+---
+
 ## 📑 Contenido
 
 1. [Descripción general](#-descripción-general)
