@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "com.uth.proyectofinal.app-mergeDebugResources-60:/values-zh-rTW/values-zh-rTW.xml",
+            "outputFile": "com.uth.proyectofinal.app-mergeDebugResources-61:/values-zh-rTW/values-zh-rTW.xml",
             "map": [
                 {
                     "source": "/home/msi/.gradle/caches/9.6.0/transforms/6b8c10e78da69eb07a4fafa1cf452325/transformed/ui/res/values-zh-rTW/values-zh-rTW.xml",

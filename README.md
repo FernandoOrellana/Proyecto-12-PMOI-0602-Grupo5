@@ -67,7 +67,7 @@ Asegúrate de contar con las siguientes herramientas instaladas en tu equipo de 
 | :--- | :--- | :--- |
 | `<TU_IP_LOCAL>` | Dirección IPv4 de tu PC en la red local (obtenida con `ipconfig`) | `192.168.100.15` |
 | `<PUERTO_API>` | Puerto TCP donde escucha la Web API en tu máquina | `5000` |
-| `<HOST_MYSQL>` | Dirección IP o Hostname del servidor de base de datos MySQL | `170.231.53.218` |
+| `<HOST_MYSQL>` | Dirección IP o Hostname del servidor de base de datos MySQL | `192.168.100.20` |
 | `<PUERTO_MYSQL>` | Puerto del servidor MySQL | `510` |
 | `<NOMBRE_BD>` | Nombre de la base de datos | `MPF` |
 | `<USUARIO_MYSQL>` | Usuario de conexión a MySQL | `GRUPO5` |
@@ -84,7 +84,7 @@ Asegúrate de contar con las siguientes herramientas instaladas en tu equipo de 
 
 1. Abre tu gestor SQL favorito (ej. **Antares SQL**).
 2. Crea una nueva conexión con los siguientes parámetros:
-   * **Host**: `<HOST_MYSQL>` (ej. `170.231.53.218`)
+   * **Host**: `<HOST_MYSQL>` (ej. `192.168.100.20`)
    * **Port**: `<PUERTO_MYSQL>` (ej. `510`)
    * **Database**: `<NOMBRE_BD>` (ej. `MPF`)
    * **Username**: `<USUARIO_MYSQL>` (ej. `GRUPO5`)

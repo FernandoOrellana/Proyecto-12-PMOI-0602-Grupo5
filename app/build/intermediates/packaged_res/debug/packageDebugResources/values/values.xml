@@ -4,6 +4,12 @@
     <color name="notificacion">#FF00695C</color>
     <color name="white">#FFFFFFFF</color>
     <string name="app_name">PetCare HN</string>
+    <string name="gcm_defaultSenderId" translatable="false">185494539695</string>
+    <string name="google_api_key" translatable="false">AIzaSyDqc5k7QB51vN7mxGWq1F_NZxDW0hy7p-c</string>
+    <string name="google_app_id" translatable="false">1:185494539695:android:e87eb32477b387e687f35a</string>
+    <string name="google_crash_reporting_api_key" translatable="false">AIzaSyDqc5k7QB51vN7mxGWq1F_NZxDW0hy7p-c</string>
+    <string name="google_storage_bucket" translatable="false">petcarehn.firebasestorage.app</string>
+    <string name="project_id" translatable="false">petcarehn</string>
     <style name="Base.Theme.ProyectoFinal" parent="Theme.Material3.DayNight.NoActionBar"/>
     <style name="Theme.ProyectoFinal" parent="Base.Theme.ProyectoFinal"/>
 </resources>

@@ -1,25 +1,8 @@
 {
     "logs": [
         {
-            "outputFile": "com.uth.proyectofinal.app-mergeDebugResources-60:/values-night-v8/values-night-v8.xml",
+            "outputFile": "com.uth.proyectofinal.app-mergeDebugResources-61:/values-night-v8/values-night-v8.xml",
             "map": [
-                {
-                    "source": "/home/msi/Escritorio/jennifer/PMO-0602/app/src/main/res/values-night/themes.xml",
-                    "from": {
-                        "startLines": "1",
-                        "startColumns": "4",
-                        "startOffsets": "16",
-                        "endColumns": "91",
-                        "endOffsets": "103"
-                    },
-                    "to": {
-                        "startLines": "2",
-                        "startColumns": "4",
-                        "startOffsets": "55",
-                        "endColumns": "90",
-                        "endOffsets": "141"
-                    }
-                },
                 {
                     "source": "/home/msi/.gradle/caches/9.6.0/transforms/227ca107abbd35d9373801159ced092f/transformed/appcompat-1.7.1/res/values-night-v8/values-night-v8.xml",
                     "from": {
@@ -52,6 +35,23 @@
                         "startOffsets": "778,853,964,1053,1154,1261,1368,1467,1574,1677,1765,1889,1991,2093,2209,2311,2425,2553,2669,2791,2927,3047,3181,3301,3413,3628,3745,3869,3999,4121,4259,4393,4509",
                         "endColumns": "74,110,88,100,106,106,98,106,102,87,123,101,101,115,101,113,127,115,121,135,119,133,119,111,125,116,123,129,121,137,133,115,119",
                         "endOffsets": "848,959,1048,1149,1256,1363,1462,1569,1672,1760,1884,1986,2088,2204,2306,2420,2548,2664,2786,2922,3042,3176,3296,3408,3534,3740,3864,3994,4116,4254,4388,4504,4624"
+                    }
+                },
+                {
+                    "source": "/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/app/src/main/res/values-night/themes.xml",
+                    "from": {
+                        "startLines": "1",
+                        "startColumns": "4",
+                        "startOffsets": "16",
+                        "endColumns": "91",
+                        "endOffsets": "103"
+                    },
+                    "to": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "90",
+                        "endOffsets": "141"
                     }
                 }
             ]

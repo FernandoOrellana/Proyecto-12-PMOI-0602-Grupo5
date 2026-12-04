@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "com.uth.proyectofinal.app-mergeDebugResources-60:/values-bs/values-bs.xml",
+            "outputFile": "com.uth.proyectofinal.app-mergeDebugResources-61:/values-bs/values-bs.xml",
             "map": [
                 {
                     "source": "/home/msi/.gradle/caches/9.6.0/transforms/6b8c10e78da69eb07a4fafa1cf452325/transformed/ui/res/values-bs/values-bs.xml",

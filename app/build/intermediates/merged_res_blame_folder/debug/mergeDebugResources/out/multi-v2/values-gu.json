@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "com.uth.proyectofinal.app-mergeDebugResources-60:/values-gu/values-gu.xml",
+            "outputFile": "com.uth.proyectofinal.app-mergeDebugResources-61:/values-gu/values-gu.xml",
             "map": [
                 {
                     "source": "/home/msi/.gradle/caches/9.6.0/transforms/37d2e605c08a717499f684d646460215/transformed/material3/res/values-gu/values-gu.xml",

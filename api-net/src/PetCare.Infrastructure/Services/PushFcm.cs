@@ -1,12 +1,13 @@
 using FirebaseAdmin;
 using FirebaseAdmin.Messaging;
 using Google.Apis.Auth.OAuth2;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using PetCare.Application.Abstracciones;
 
 namespace PetCare.Infrastructure.Services;
 
-public class PushFcm(IOptions<FirebaseOpciones> opciones) : IPushSender
+public class PushFcm(IOptions<FirebaseOpciones> opciones, IHostEnvironment entorno) : IPushSender
 {
     private const string Canal = "petcare_recordatorios";
     private const string ColorMarca = "#1B7F5C";
@@ -20,8 +21,13 @@ public class PushFcm(IOptions<FirebaseOpciones> opciones) : IPushSender
 
     private readonly FirebaseOpciones _opciones = opciones.Value;
 
+    private string RutaCuentaServicio =>
+        Path.IsPathRooted(_opciones.ServiceAccountPath)
+            ? _opciones.ServiceAccountPath
+            : Path.Combine(entorno.ContentRootPath, _opciones.ServiceAccountPath);
+
     public bool Activo =>
-        !string.IsNullOrWhiteSpace(_opciones.ServiceAccountPath) && File.Exists(_opciones.ServiceAccountPath);
+        !string.IsNullOrWhiteSpace(_opciones.ServiceAccountPath) && File.Exists(RutaCuentaServicio);
 
     public async Task<ResultadoPush> EnviarAsync(IReadOnlyList<string> tokens, string titulo, string mensaje,
         IReadOnlyDictionary<string, string> data, CancellationToken ct)
@@ -37,7 +43,7 @@ public class PushFcm(IOptions<FirebaseOpciones> opciones) : IPushSender
         {
             FirebaseApp.Create(new AppOptions
             {
-                Credential = GoogleCredential.FromFile(_opciones.ServiceAccountPath),
+                Credential = GoogleCredential.FromFile(RutaCuentaServicio),
             });
         }
 
