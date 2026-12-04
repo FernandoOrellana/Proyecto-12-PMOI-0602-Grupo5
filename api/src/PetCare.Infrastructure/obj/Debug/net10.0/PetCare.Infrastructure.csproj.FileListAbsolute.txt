@@ -1,0 +1,107 @@
+/home/msi/AndroidStudioProjects/ProyectoFinal/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Infrastructure.deps.json
+/home/msi/AndroidStudioProjects/ProyectoFinal/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Infrastructure.dll
+/home/msi/AndroidStudioProjects/ProyectoFinal/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Infrastructure.pdb
+/home/msi/AndroidStudioProjects/ProyectoFinal/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Application.dll
+/home/msi/AndroidStudioProjects/ProyectoFinal/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Domain.dll
+/home/msi/AndroidStudioProjects/ProyectoFinal/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Application.pdb
+/home/msi/AndroidStudioProjects/ProyectoFinal/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Domain.pdb
+/home/msi/AndroidStudioProjects/ProyectoFinal/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.csproj.AssemblyReference.cache
+/home/msi/AndroidStudioProjects/ProyectoFinal/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+/home/msi/AndroidStudioProjects/ProyectoFinal/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.AssemblyInfoInputs.cache
+/home/msi/AndroidStudioProjects/ProyectoFinal/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.AssemblyInfo.cs
+/home/msi/AndroidStudioProjects/ProyectoFinal/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.csproj.CoreCompileInputs.cache
+/home/msi/AndroidStudioProjects/ProyectoFinal/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare..2773BF74.Up2Date
+/home/msi/AndroidStudioProjects/ProyectoFinal/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.dll
+/home/msi/AndroidStudioProjects/ProyectoFinal/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/refint/PetCare.Infrastructure.dll
+/home/msi/AndroidStudioProjects/ProyectoFinal/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.pdb
+/home/msi/AndroidStudioProjects/ProyectoFinal/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/ref/PetCare.Infrastructure.dll
+C:/Users/abadc/Desktop/PMO-0602/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.dll
+C:/Users/abadc/Desktop/PMO-0602/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/refint/PetCare.Infrastructure.dll
+C:/Users/abadc/Desktop/PMO-0602/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.pdb
+C:/Users/abadc/Desktop/PMO-0602/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Infrastructure.deps.json
+C:/Users/abadc/Desktop/PMO-0602/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Infrastructure.dll
+C:/Users/abadc/Desktop/PMO-0602/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Infrastructure.pdb
+C:/Users/abadc/Desktop/PMO-0602/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Application.dll
+C:/Users/abadc/Desktop/PMO-0602/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Domain.dll
+C:/Users/abadc/Desktop/PMO-0602/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Application.pdb
+C:/Users/abadc/Desktop/PMO-0602/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Domain.pdb
+C:/Users/abadc/Desktop/PMO-0602/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.csproj.AssemblyReference.cache
+C:/Users/abadc/Desktop/PMO-0602/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+C:/Users/abadc/Desktop/PMO-0602/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.AssemblyInfoInputs.cache
+C:/Users/abadc/Desktop/PMO-0602/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.AssemblyInfo.cs
+C:/Users/abadc/Desktop/PMO-0602/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.csproj.CoreCompileInputs.cache
+C:/Users/abadc/Desktop/PMO-0602/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.sourcelink.json
+C:/Users/abadc/Desktop/PMO-0602/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare..2773BF74.Up2Date
+C:/Users/abadc/Desktop/PMO-0602/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/ref/PetCare.Infrastructure.dll
+/home/msi/Escritorio/local 2/PMO-0602/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Infrastructure.deps.json
+/home/msi/Escritorio/local 2/PMO-0602/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Infrastructure.dll
+/home/msi/Escritorio/local 2/PMO-0602/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Infrastructure.pdb
+/home/msi/Escritorio/local 2/PMO-0602/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Application.dll
+/home/msi/Escritorio/local 2/PMO-0602/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Domain.dll
+/home/msi/Escritorio/local 2/PMO-0602/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Application.pdb
+/home/msi/Escritorio/local 2/PMO-0602/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Domain.pdb
+/home/msi/Escritorio/local 2/PMO-0602/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.csproj.AssemblyReference.cache
+/home/msi/Escritorio/local 2/PMO-0602/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+/home/msi/Escritorio/local 2/PMO-0602/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.AssemblyInfoInputs.cache
+/home/msi/Escritorio/local 2/PMO-0602/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.AssemblyInfo.cs
+/home/msi/Escritorio/local 2/PMO-0602/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.csproj.CoreCompileInputs.cache
+/home/msi/Escritorio/local 2/PMO-0602/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.sourcelink.json
+/home/msi/Escritorio/local 2/PMO-0602/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare..2773BF74.Up2Date
+/home/msi/Escritorio/local 2/PMO-0602/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.dll
+/home/msi/Escritorio/local 2/PMO-0602/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/refint/PetCare.Infrastructure.dll
+/home/msi/Escritorio/local 2/PMO-0602/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.pdb
+/home/msi/Escritorio/local 2/PMO-0602/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/ref/PetCare.Infrastructure.dll
+/home/msi/Escritorio/jennifer/PMO-0602/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Infrastructure.deps.json
+/home/msi/Escritorio/jennifer/PMO-0602/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Infrastructure.dll
+/home/msi/Escritorio/jennifer/PMO-0602/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Infrastructure.pdb
+/home/msi/Escritorio/jennifer/PMO-0602/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Application.dll
+/home/msi/Escritorio/jennifer/PMO-0602/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Domain.dll
+/home/msi/Escritorio/jennifer/PMO-0602/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Application.pdb
+/home/msi/Escritorio/jennifer/PMO-0602/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Domain.pdb
+/home/msi/Escritorio/jennifer/PMO-0602/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.csproj.AssemblyReference.cache
+/home/msi/Escritorio/jennifer/PMO-0602/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+/home/msi/Escritorio/jennifer/PMO-0602/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.AssemblyInfoInputs.cache
+/home/msi/Escritorio/jennifer/PMO-0602/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.AssemblyInfo.cs
+/home/msi/Escritorio/jennifer/PMO-0602/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.csproj.CoreCompileInputs.cache
+/home/msi/Escritorio/jennifer/PMO-0602/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.sourcelink.json
+/home/msi/Escritorio/jennifer/PMO-0602/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare..2773BF74.Up2Date
+/home/msi/Escritorio/jennifer/PMO-0602/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.dll
+/home/msi/Escritorio/jennifer/PMO-0602/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/refint/PetCare.Infrastructure.dll
+/home/msi/Escritorio/jennifer/PMO-0602/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.pdb
+/home/msi/Escritorio/jennifer/PMO-0602/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/ref/PetCare.Infrastructure.dll
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Infrastructure.deps.json
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Infrastructure.dll
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Infrastructure.pdb
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Application.dll
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Domain.dll
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Application.pdb
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api-net/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Domain.pdb
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.csproj.AssemblyReference.cache
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.AssemblyInfoInputs.cache
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.AssemblyInfo.cs
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.csproj.CoreCompileInputs.cache
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.sourcelink.json
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare..2773BF74.Up2Date
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.dll
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/refint/PetCare.Infrastructure.dll
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.pdb
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api-net/src/PetCare.Infrastructure/obj/Debug/net10.0/ref/PetCare.Infrastructure.dll
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Infrastructure.deps.json
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Infrastructure.dll
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Infrastructure.pdb
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Application.dll
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Domain.dll
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Application.pdb
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api/src/PetCare.Infrastructure/bin/Debug/net10.0/PetCare.Domain.pdb
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.csproj.AssemblyReference.cache
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.AssemblyInfoInputs.cache
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.AssemblyInfo.cs
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.csproj.CoreCompileInputs.cache
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.sourcelink.json
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare..2773BF74.Up2Date
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.dll
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api/src/PetCare.Infrastructure/obj/Debug/net10.0/refint/PetCare.Infrastructure.dll
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api/src/PetCare.Infrastructure/obj/Debug/net10.0/PetCare.Infrastructure.pdb
+/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/api/src/PetCare.Infrastructure/obj/Debug/net10.0/ref/PetCare.Infrastructure.dll

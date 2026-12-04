@@ -23,5 +23,5 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "ProyectoFinal"
-include(":app")
+include(":mobile")
  

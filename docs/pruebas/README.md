@@ -54,13 +54,13 @@ La carpeta 6 de la versión final escribe en la base de datos. Para no modificar
 Pruebas unitarias (desde la raíz del repositorio):
 
 ```powershell
-dotnet test api-net/tests/PetCare.Tests/PetCare.Tests.csproj
+dotnet test api/tests/PetCare.Tests/PetCare.Tests.csproj
 ```
 
 API local:
 
 ```powershell
-dotnet run --project api-net/src/PetCare.Api --urls "http://0.0.0.0:5000"
+dotnet run --project api/src/PetCare.Api --urls "http://0.0.0.0:5000"
 ```
 
 Swagger: `http://localhost:5000/api-docs`

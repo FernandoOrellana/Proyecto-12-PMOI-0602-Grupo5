@@ -1,0 +1,389 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.uth.proyectofinal"
+4    android:versionCode="1"
+5    android:versionName="1.0" >
+6
+7    <uses-sdk
+7-->INJECTED
+8        android:minSdkVersion="24"
+8-->INJECTED
+9        android:targetSdkVersion="37" />
+9-->INJECTED
+10
+11    <uses-permission android:name="android.permission.INTERNET" />
+11-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:5:5-67
+11-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:5:22-64
+12    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+12-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:6:5-77
+12-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:6:22-74
+13
+14    <uses-feature
+14-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:8:5-10:36
+15        android:name="android.hardware.camera"
+15-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:9:9-47
+16        android:required="false" />
+16-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:10:9-33
+17
+18    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+18-->[com.google.firebase:firebase-messaging:26.0.2] /home/msi/.gradle/caches/9.6.0/transforms/c789dac931ab09312acf304b86475946/transformed/firebase-messaging-26.0.2/AndroidManifest.xml:22:5-79
+18-->[com.google.firebase:firebase-messaging:26.0.2] /home/msi/.gradle/caches/9.6.0/transforms/c789dac931ab09312acf304b86475946/transformed/firebase-messaging-26.0.2/AndroidManifest.xml:22:22-76
+19    <uses-permission android:name="android.permission.WAKE_LOCK" /> <!-- Required by older versions of Google Play services to create IID tokens -->
+19-->[com.google.firebase:firebase-messaging:26.0.2] /home/msi/.gradle/caches/9.6.0/transforms/c789dac931ab09312acf304b86475946/transformed/firebase-messaging-26.0.2/AndroidManifest.xml:24:5-68
+19-->[com.google.firebase:firebase-messaging:26.0.2] /home/msi/.gradle/caches/9.6.0/transforms/c789dac931ab09312acf304b86475946/transformed/firebase-messaging-26.0.2/AndroidManifest.xml:24:22-65
+20    <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" />
+20-->[com.google.firebase:firebase-messaging:26.0.2] /home/msi/.gradle/caches/9.6.0/transforms/c789dac931ab09312acf304b86475946/transformed/firebase-messaging-26.0.2/AndroidManifest.xml:26:5-82
+20-->[com.google.firebase:firebase-messaging:26.0.2] /home/msi/.gradle/caches/9.6.0/transforms/c789dac931ab09312acf304b86475946/transformed/firebase-messaging-26.0.2/AndroidManifest.xml:26:22-79
+21
+22    <permission
+22-->[androidx.core:core:1.19.1] /home/msi/.gradle/caches/9.6.0/transforms/96ab8f523f154c3faf0b53f68259ad0f/transformed/core-1.19.1/AndroidManifest.xml:22:5-24:47
+23        android:name="com.uth.proyectofinal.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+23-->[androidx.core:core:1.19.1] /home/msi/.gradle/caches/9.6.0/transforms/96ab8f523f154c3faf0b53f68259ad0f/transformed/core-1.19.1/AndroidManifest.xml:23:9-81
+24        android:protectionLevel="signature" />
+24-->[androidx.core:core:1.19.1] /home/msi/.gradle/caches/9.6.0/transforms/96ab8f523f154c3faf0b53f68259ad0f/transformed/core-1.19.1/AndroidManifest.xml:24:9-44
+25
+26    <uses-permission android:name="com.uth.proyectofinal.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+26-->[androidx.core:core:1.19.1] /home/msi/.gradle/caches/9.6.0/transforms/96ab8f523f154c3faf0b53f68259ad0f/transformed/core-1.19.1/AndroidManifest.xml:26:5-97
+26-->[androidx.core:core:1.19.1] /home/msi/.gradle/caches/9.6.0/transforms/96ab8f523f154c3faf0b53f68259ad0f/transformed/core-1.19.1/AndroidManifest.xml:26:22-94
+27
+28    <application
+28-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:12:5-63:19
+29        android:name="com.uth.proyectofinal.PetCareApp"
+29-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:13:9-35
+30        android:allowBackup="true"
+30-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:14:9-35
+31        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+31-->[androidx.core:core:1.19.1] /home/msi/.gradle/caches/9.6.0/transforms/96ab8f523f154c3faf0b53f68259ad0f/transformed/core-1.19.1/AndroidManifest.xml:28:18-86
+32        android:dataExtractionRules="@xml/data_extraction_rules"
+32-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:15:9-65
+33        android:debuggable="true"
+34        android:extractNativeLibs="false"
+34-->INJECTED
+35        android:fullBackupContent="@xml/backup_rules"
+35-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:16:9-54
+36        android:icon="@drawable/logo"
+36-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:17:9-38
+37        android:label="@string/app_name"
+37-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:18:9-41
+38        android:networkSecurityConfig="@xml/network_security_config"
+38-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:22:9-69
+39        android:roundIcon="@drawable/logo"
+39-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:19:9-43
+40        android:supportsRtl="true"
+40-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:20:9-35
+41        android:theme="@style/Theme.ProyectoFinal"
+41-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:23:9-51
+42        android:usesCleartextTraffic="true" >
+42-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:21:9-44
+43        <activity
+43-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:24:9-34:20
+44            android:name="com.uth.proyectofinal.MainActivity"
+44-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:25:13-41
+45            android:exported="true"
+45-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:26:13-36
+46            android:launchMode="singleTop"
+46-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:27:13-43
+47            android:windowSoftInputMode="adjustResize" >
+47-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:28:13-55
+48            <intent-filter>
+48-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:29:13-33:29
+49                <action android:name="android.intent.action.MAIN" />
+49-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:30:17-69
+49-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:30:25-66
+50
+51                <category android:name="android.intent.category.LAUNCHER" />
+51-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:32:17-77
+51-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:32:27-74
+52            </intent-filter>
+53        </activity>
+54
+55        <provider
+55-->INJECTED
+56            android:name="androidx.core.content.FileProvider"
+56-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:37:13-62
+57            android:authorities="com.uth.proyectofinal.archivos"
+57-->INJECTED
+58            android:exported="false"
+58-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:39:13-37
+59            android:grantUriPermissions="true" >
+59-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:40:13-47
+60            <meta-data
+60-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:41:13-43:54
+61                android:name="android.support.FILE_PROVIDER_PATHS"
+61-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:42:17-67
+62                android:resource="@xml/file_paths" />
+62-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:43:17-51
+63        </provider>
+64
+65        <meta-data
+65-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:46:9-48:53
+66            android:name="com.google.firebase.messaging.default_notification_channel_id"
+66-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:47:13-89
+67            android:value="petcare_recordatorios" />
+67-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:48:13-50
+68        <meta-data
+68-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:49:9-51:60
+69            android:name="com.google.firebase.messaging.default_notification_icon"
+69-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:50:13-83
+70            android:resource="@drawable/ic_notificacion" />
+70-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:51:13-57
+71        <meta-data
+71-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:52:9-54:54
+72            android:name="com.google.firebase.messaging.default_notification_color"
+72-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:53:13-84
+73            android:resource="@color/notificacion" />
+73-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:54:13-51
+74
+75        <service
+75-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:56:9-62:19
+76            android:name="com.uth.proyectofinal.push.FcmService"
+76-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:57:13-44
+77            android:exported="false" >
+77-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:58:13-37
+78            <intent-filter>
+78-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:59:13-61:29
+79                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+79-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:60:17-78
+79-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:60:25-75
+80            </intent-filter>
+81        </service>
+82
+83        <activity
+83-->[androidx.compose.ui:ui-tooling-android:1.12.1] /home/msi/.gradle/caches/9.6.0/transforms/f7287c118ef0a52fa6bc5e899097e8c0/transformed/ui-tooling/AndroidManifest.xml:23:9-25:39
+84            android:name="androidx.compose.ui.tooling.PreviewActivity"
+84-->[androidx.compose.ui:ui-tooling-android:1.12.1] /home/msi/.gradle/caches/9.6.0/transforms/f7287c118ef0a52fa6bc5e899097e8c0/transformed/ui-tooling/AndroidManifest.xml:24:13-71
+85            android:exported="true" />
+85-->[androidx.compose.ui:ui-tooling-android:1.12.1] /home/msi/.gradle/caches/9.6.0/transforms/f7287c118ef0a52fa6bc5e899097e8c0/transformed/ui-tooling/AndroidManifest.xml:25:13-36
+86
+87        <receiver
+87-->[com.google.firebase:firebase-messaging:26.0.2] /home/msi/.gradle/caches/9.6.0/transforms/c789dac931ab09312acf304b86475946/transformed/firebase-messaging-26.0.2/AndroidManifest.xml:29:9-40:20
+88            android:name="com.google.firebase.iid.FirebaseInstanceIdReceiver"
+88-->[com.google.firebase:firebase-messaging:26.0.2] /home/msi/.gradle/caches/9.6.0/transforms/c789dac931ab09312acf304b86475946/transformed/firebase-messaging-26.0.2/AndroidManifest.xml:30:13-78
+89            android:exported="true"
+89-->[com.google.firebase:firebase-messaging:26.0.2] /home/msi/.gradle/caches/9.6.0/transforms/c789dac931ab09312acf304b86475946/transformed/firebase-messaging-26.0.2/AndroidManifest.xml:31:13-36
+90            android:permission="com.google.android.c2dm.permission.SEND" >
+90-->[com.google.firebase:firebase-messaging:26.0.2] /home/msi/.gradle/caches/9.6.0/transforms/c789dac931ab09312acf304b86475946/transformed/firebase-messaging-26.0.2/AndroidManifest.xml:32:13-73
+91            <intent-filter>
+91-->[com.google.firebase:firebase-messaging:26.0.2] /home/msi/.gradle/caches/9.6.0/transforms/c789dac931ab09312acf304b86475946/transformed/firebase-messaging-26.0.2/AndroidManifest.xml:33:13-35:29
+92                <action android:name="com.google.android.c2dm.intent.RECEIVE" />
+92-->[com.google.firebase:firebase-messaging:26.0.2] /home/msi/.gradle/caches/9.6.0/transforms/c789dac931ab09312acf304b86475946/transformed/firebase-messaging-26.0.2/AndroidManifest.xml:34:17-81
+92-->[com.google.firebase:firebase-messaging:26.0.2] /home/msi/.gradle/caches/9.6.0/transforms/c789dac931ab09312acf304b86475946/transformed/firebase-messaging-26.0.2/AndroidManifest.xml:34:25-78
+93            </intent-filter>
+94
+95            <meta-data
+95-->[com.google.firebase:firebase-messaging:26.0.2] /home/msi/.gradle/caches/9.6.0/transforms/c789dac931ab09312acf304b86475946/transformed/firebase-messaging-26.0.2/AndroidManifest.xml:37:13-39:40
+96                android:name="com.google.android.gms.cloudmessaging.FINISHED_AFTER_HANDLED"
+96-->[com.google.firebase:firebase-messaging:26.0.2] /home/msi/.gradle/caches/9.6.0/transforms/c789dac931ab09312acf304b86475946/transformed/firebase-messaging-26.0.2/AndroidManifest.xml:38:17-92
+97                android:value="true" />
+97-->[com.google.firebase:firebase-messaging:26.0.2] /home/msi/.gradle/caches/9.6.0/transforms/c789dac931ab09312acf304b86475946/transformed/firebase-messaging-26.0.2/AndroidManifest.xml:39:17-37
+98        </receiver>
+99        <!--
+100             FirebaseMessagingService performs security checks at runtime,
+101             but set to not exported to explicitly avoid allowing another app to call it.
+102        -->
+103        <service
+103-->[com.google.firebase:firebase-messaging:26.0.2] /home/msi/.gradle/caches/9.6.0/transforms/c789dac931ab09312acf304b86475946/transformed/firebase-messaging-26.0.2/AndroidManifest.xml:46:9-53:19
+104            android:name="com.google.firebase.messaging.FirebaseMessagingService"
+104-->[com.google.firebase:firebase-messaging:26.0.2] /home/msi/.gradle/caches/9.6.0/transforms/c789dac931ab09312acf304b86475946/transformed/firebase-messaging-26.0.2/AndroidManifest.xml:47:13-82
+105            android:directBootAware="true"
+105-->[com.google.firebase:firebase-messaging:26.0.2] /home/msi/.gradle/caches/9.6.0/transforms/c789dac931ab09312acf304b86475946/transformed/firebase-messaging-26.0.2/AndroidManifest.xml:48:13-43
+106            android:exported="false" >
+106-->[com.google.firebase:firebase-messaging:26.0.2] /home/msi/.gradle/caches/9.6.0/transforms/c789dac931ab09312acf304b86475946/transformed/firebase-messaging-26.0.2/AndroidManifest.xml:49:13-37
+107            <intent-filter android:priority="-500" >
+107-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:59:13-61:29
+108                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+108-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:60:17-78
+108-->/home/msi/Escritorio/proyectofinal/Proyecto-12-PMOI-0602-Grupo5/mobile/src/main/AndroidManifest.xml:60:25-75
+109            </intent-filter>
+110        </service>
+111        <service
+111-->[com.google.firebase:firebase-messaging:26.0.2] /home/msi/.gradle/caches/9.6.0/transforms/c789dac931ab09312acf304b86475946/transformed/firebase-messaging-26.0.2/AndroidManifest.xml:54:9-63:19
+112            android:name="com.google.firebase.components.ComponentDiscoveryService"
+112-->[com.google.firebase:firebase-messaging:26.0.2] /home/msi/.gradle/caches/9.6.0/transforms/c789dac931ab09312acf304b86475946/transformed/firebase-messaging-26.0.2/AndroidManifest.xml:55:13-84
+113            android:directBootAware="true"
+113-->[com.google.firebase:firebase-common:23.0.0] /home/msi/.gradle/caches/9.6.0/transforms/5a05a3317dddda2cf18e805f1aa6eeae/transformed/firebase-common-23.0.0/AndroidManifest.xml:32:13-43
+114            android:exported="false" >
+114-->[com.google.firebase:firebase-messaging:26.0.2] /home/msi/.gradle/caches/9.6.0/transforms/c789dac931ab09312acf304b86475946/transformed/firebase-messaging-26.0.2/AndroidManifest.xml:56:13-37
+115            <meta-data
+115-->[com.google.firebase:firebase-messaging:26.0.2] /home/msi/.gradle/caches/9.6.0/transforms/c789dac931ab09312acf304b86475946/transformed/firebase-messaging-26.0.2/AndroidManifest.xml:57:13-59:85
+116                android:name="com.google.firebase.components:com.google.firebase.messaging.FirebaseMessagingKtxRegistrar"
+116-->[com.google.firebase:firebase-messaging:26.0.2] /home/msi/.gradle/caches/9.6.0/transforms/c789dac931ab09312acf304b86475946/transformed/firebase-messaging-26.0.2/AndroidManifest.xml:58:17-122
+117                android:value="com.google.firebase.components.ComponentRegistrar" />
+117-->[com.google.firebase:firebase-messaging:26.0.2] /home/msi/.gradle/caches/9.6.0/transforms/c789dac931ab09312acf304b86475946/transformed/firebase-messaging-26.0.2/AndroidManifest.xml:59:17-82
+118            <meta-data
+118-->[com.google.firebase:firebase-messaging:26.0.2] /home/msi/.gradle/caches/9.6.0/transforms/c789dac931ab09312acf304b86475946/transformed/firebase-messaging-26.0.2/AndroidManifest.xml:60:13-62:85
+119                android:name="com.google.firebase.components:com.google.firebase.messaging.FirebaseMessagingRegistrar"
+119-->[com.google.firebase:firebase-messaging:26.0.2] /home/msi/.gradle/caches/9.6.0/transforms/c789dac931ab09312acf304b86475946/transformed/firebase-messaging-26.0.2/AndroidManifest.xml:61:17-119
+120                android:value="com.google.firebase.components.ComponentRegistrar" />
+120-->[com.google.firebase:firebase-messaging:26.0.2] /home/msi/.gradle/caches/9.6.0/transforms/c789dac931ab09312acf304b86475946/transformed/firebase-messaging-26.0.2/AndroidManifest.xml:62:17-82
+121            <meta-data
+121-->[com.google.firebase:firebase-installations:20.0.0] /home/msi/.gradle/caches/9.6.0/transforms/d0a2c7803d1551b27701c0cdc5f2285f/transformed/firebase-installations-20.0.0/AndroidManifest.xml:15:13-17:85
+122                android:name="com.google.firebase.components:com.google.firebase.installations.FirebaseInstallationsKtxRegistrar"
+122-->[com.google.firebase:firebase-installations:20.0.0] /home/msi/.gradle/caches/9.6.0/transforms/d0a2c7803d1551b27701c0cdc5f2285f/transformed/firebase-installations-20.0.0/AndroidManifest.xml:16:17-130
+123                android:value="com.google.firebase.components.ComponentRegistrar" />
+123-->[com.google.firebase:firebase-installations:20.0.0] /home/msi/.gradle/caches/9.6.0/transforms/d0a2c7803d1551b27701c0cdc5f2285f/transformed/firebase-installations-20.0.0/AndroidManifest.xml:17:17-82
+124            <meta-data
+124-->[com.google.firebase:firebase-installations:20.0.0] /home/msi/.gradle/caches/9.6.0/transforms/d0a2c7803d1551b27701c0cdc5f2285f/transformed/firebase-installations-20.0.0/AndroidManifest.xml:18:13-20:85
+125                android:name="com.google.firebase.components:com.google.firebase.installations.FirebaseInstallationsRegistrar"
+125-->[com.google.firebase:firebase-installations:20.0.0] /home/msi/.gradle/caches/9.6.0/transforms/d0a2c7803d1551b27701c0cdc5f2285f/transformed/firebase-installations-20.0.0/AndroidManifest.xml:19:17-127
+126                android:value="com.google.firebase.components.ComponentRegistrar" />
+126-->[com.google.firebase:firebase-installations:20.0.0] /home/msi/.gradle/caches/9.6.0/transforms/d0a2c7803d1551b27701c0cdc5f2285f/transformed/firebase-installations-20.0.0/AndroidManifest.xml:20:17-82
+127            <meta-data
+127-->[com.google.firebase:firebase-common:23.0.0] /home/msi/.gradle/caches/9.6.0/transforms/5a05a3317dddda2cf18e805f1aa6eeae/transformed/firebase-common-23.0.0/AndroidManifest.xml:35:13-37:85
+128                android:name="com.google.firebase.components:com.google.firebase.FirebaseCommonKtxRegistrar"
+128-->[com.google.firebase:firebase-common:23.0.0] /home/msi/.gradle/caches/9.6.0/transforms/5a05a3317dddda2cf18e805f1aa6eeae/transformed/firebase-common-23.0.0/AndroidManifest.xml:36:17-109
+129                android:value="com.google.firebase.components.ComponentRegistrar" />
+129-->[com.google.firebase:firebase-common:23.0.0] /home/msi/.gradle/caches/9.6.0/transforms/5a05a3317dddda2cf18e805f1aa6eeae/transformed/firebase-common-23.0.0/AndroidManifest.xml:37:17-82
+130            <meta-data
+130-->[com.google.firebase:firebase-datatransport:21.0.0] /home/msi/.gradle/caches/9.6.0/transforms/9abdad4a375ffb507fc91037d8143564/transformed/firebase-datatransport-21.0.0/AndroidManifest.xml:25:13-27:85
+131                android:name="com.google.firebase.components:com.google.firebase.datatransport.TransportRegistrar"
+131-->[com.google.firebase:firebase-datatransport:21.0.0] /home/msi/.gradle/caches/9.6.0/transforms/9abdad4a375ffb507fc91037d8143564/transformed/firebase-datatransport-21.0.0/AndroidManifest.xml:26:17-115
+132                android:value="com.google.firebase.components.ComponentRegistrar" />
+132-->[com.google.firebase:firebase-datatransport:21.0.0] /home/msi/.gradle/caches/9.6.0/transforms/9abdad4a375ffb507fc91037d8143564/transformed/firebase-datatransport-21.0.0/AndroidManifest.xml:27:17-82
+133        </service>
+134
+135        <activity
+135-->[com.google.android.gms:play-services-base:18.9.0] /home/msi/.gradle/caches/9.6.0/transforms/170e07d398432f3af0997d425a383100/transformed/play-services-base-18.9.0/AndroidManifest.xml:20:9-22:45
+136            android:name="com.google.android.gms.common.api.GoogleApiActivity"
+136-->[com.google.android.gms:play-services-base:18.9.0] /home/msi/.gradle/caches/9.6.0/transforms/170e07d398432f3af0997d425a383100/transformed/play-services-base-18.9.0/AndroidManifest.xml:20:19-85
+137            android:exported="false"
+137-->[com.google.android.gms:play-services-base:18.9.0] /home/msi/.gradle/caches/9.6.0/transforms/170e07d398432f3af0997d425a383100/transformed/play-services-base-18.9.0/AndroidManifest.xml:22:19-43
+138            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+138-->[com.google.android.gms:play-services-base:18.9.0] /home/msi/.gradle/caches/9.6.0/transforms/170e07d398432f3af0997d425a383100/transformed/play-services-base-18.9.0/AndroidManifest.xml:21:19-78
+139
+140        <provider
+140-->[com.google.firebase:firebase-common:23.0.0] /home/msi/.gradle/caches/9.6.0/transforms/5a05a3317dddda2cf18e805f1aa6eeae/transformed/firebase-common-23.0.0/AndroidManifest.xml:23:9-28:39
+141            android:name="com.google.firebase.provider.FirebaseInitProvider"
+141-->[com.google.firebase:firebase-common:23.0.0] /home/msi/.gradle/caches/9.6.0/transforms/5a05a3317dddda2cf18e805f1aa6eeae/transformed/firebase-common-23.0.0/AndroidManifest.xml:24:13-77
+142            android:authorities="com.uth.proyectofinal.firebaseinitprovider"
+142-->[com.google.firebase:firebase-common:23.0.0] /home/msi/.gradle/caches/9.6.0/transforms/5a05a3317dddda2cf18e805f1aa6eeae/transformed/firebase-common-23.0.0/AndroidManifest.xml:25:13-72
+143            android:directBootAware="true"
+143-->[com.google.firebase:firebase-common:23.0.0] /home/msi/.gradle/caches/9.6.0/transforms/5a05a3317dddda2cf18e805f1aa6eeae/transformed/firebase-common-23.0.0/AndroidManifest.xml:26:13-43
+144            android:exported="false"
+144-->[com.google.firebase:firebase-common:23.0.0] /home/msi/.gradle/caches/9.6.0/transforms/5a05a3317dddda2cf18e805f1aa6eeae/transformed/firebase-common-23.0.0/AndroidManifest.xml:27:13-37
+145            android:initOrder="100" />
+145-->[com.google.firebase:firebase-common:23.0.0] /home/msi/.gradle/caches/9.6.0/transforms/5a05a3317dddda2cf18e805f1aa6eeae/transformed/firebase-common-23.0.0/AndroidManifest.xml:28:13-36
+146
+147        <uses-library
+147-->[androidx.window:window:1.5.0] /home/msi/.gradle/caches/9.6.0/transforms/02cd00b3a075fd700c304a8836268a32/transformed/window-1.5.0/AndroidManifest.xml:23:9-25:40
+148            android:name="androidx.window.extensions"
+148-->[androidx.window:window:1.5.0] /home/msi/.gradle/caches/9.6.0/transforms/02cd00b3a075fd700c304a8836268a32/transformed/window-1.5.0/AndroidManifest.xml:24:13-54
+149            android:required="false" />
+149-->[androidx.window:window:1.5.0] /home/msi/.gradle/caches/9.6.0/transforms/02cd00b3a075fd700c304a8836268a32/transformed/window-1.5.0/AndroidManifest.xml:25:13-37
+150        <uses-library
+150-->[androidx.window:window:1.5.0] /home/msi/.gradle/caches/9.6.0/transforms/02cd00b3a075fd700c304a8836268a32/transformed/window-1.5.0/AndroidManifest.xml:26:9-28:40
+151            android:name="androidx.window.sidecar"
+151-->[androidx.window:window:1.5.0] /home/msi/.gradle/caches/9.6.0/transforms/02cd00b3a075fd700c304a8836268a32/transformed/window-1.5.0/AndroidManifest.xml:27:13-51
+152            android:required="false" />
+152-->[androidx.window:window:1.5.0] /home/msi/.gradle/caches/9.6.0/transforms/02cd00b3a075fd700c304a8836268a32/transformed/window-1.5.0/AndroidManifest.xml:28:13-37
+153
+154        <provider
+154-->[androidx.emoji2:emoji2:1.4.0] /home/msi/.gradle/caches/9.6.0/transforms/4e3c8b6578776edd437f731d0e9fdf7d/transformed/emoji2-1.4.0/AndroidManifest.xml:24:9-32:20
+155            android:name="androidx.startup.InitializationProvider"
+155-->[androidx.emoji2:emoji2:1.4.0] /home/msi/.gradle/caches/9.6.0/transforms/4e3c8b6578776edd437f731d0e9fdf7d/transformed/emoji2-1.4.0/AndroidManifest.xml:25:13-67
+156            android:authorities="com.uth.proyectofinal.androidx-startup"
+156-->[androidx.emoji2:emoji2:1.4.0] /home/msi/.gradle/caches/9.6.0/transforms/4e3c8b6578776edd437f731d0e9fdf7d/transformed/emoji2-1.4.0/AndroidManifest.xml:26:13-68
+157            android:exported="false" >
+157-->[androidx.emoji2:emoji2:1.4.0] /home/msi/.gradle/caches/9.6.0/transforms/4e3c8b6578776edd437f731d0e9fdf7d/transformed/emoji2-1.4.0/AndroidManifest.xml:27:13-37
+158            <meta-data
+158-->[androidx.emoji2:emoji2:1.4.0] /home/msi/.gradle/caches/9.6.0/transforms/4e3c8b6578776edd437f731d0e9fdf7d/transformed/emoji2-1.4.0/AndroidManifest.xml:29:13-31:52
+159                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+159-->[androidx.emoji2:emoji2:1.4.0] /home/msi/.gradle/caches/9.6.0/transforms/4e3c8b6578776edd437f731d0e9fdf7d/transformed/emoji2-1.4.0/AndroidManifest.xml:30:17-75
+160                android:value="androidx.startup" />
+160-->[androidx.emoji2:emoji2:1.4.0] /home/msi/.gradle/caches/9.6.0/transforms/4e3c8b6578776edd437f731d0e9fdf7d/transformed/emoji2-1.4.0/AndroidManifest.xml:31:17-49
+161            <meta-data
+161-->[androidx.lifecycle:lifecycle-process:2.11.0] /home/msi/.gradle/caches/9.6.0/transforms/f9617a54dc2d40925c68cff0759015a0/transformed/lifecycle-process-2.11.0/AndroidManifest.xml:29:13-31:52
+162                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+162-->[androidx.lifecycle:lifecycle-process:2.11.0] /home/msi/.gradle/caches/9.6.0/transforms/f9617a54dc2d40925c68cff0759015a0/transformed/lifecycle-process-2.11.0/AndroidManifest.xml:30:17-78
+163                android:value="androidx.startup" />
+163-->[androidx.lifecycle:lifecycle-process:2.11.0] /home/msi/.gradle/caches/9.6.0/transforms/f9617a54dc2d40925c68cff0759015a0/transformed/lifecycle-process-2.11.0/AndroidManifest.xml:31:17-49
+164            <meta-data
+164-->[com.squareup.okhttp3:okhttp-android:5.5.1] /home/msi/.gradle/caches/9.6.0/transforms/0cdd648e8e012f173e0c55f629cffda3/transformed/okhttp/AndroidManifest.xml:16:13-18:52
+165                android:name="okhttp3.internal.platform.PlatformInitializer"
+165-->[com.squareup.okhttp3:okhttp-android:5.5.1] /home/msi/.gradle/caches/9.6.0/transforms/0cdd648e8e012f173e0c55f629cffda3/transformed/okhttp/AndroidManifest.xml:17:17-77
+166                android:value="androidx.startup" />
+166-->[com.squareup.okhttp3:okhttp-android:5.5.1] /home/msi/.gradle/caches/9.6.0/transforms/0cdd648e8e012f173e0c55f629cffda3/transformed/okhttp/AndroidManifest.xml:18:17-49
+167            <meta-data
+167-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/msi/.gradle/caches/9.6.0/transforms/49de04a6603d62f5f76a4164d7f3598c/transformed/profileinstaller-1.4.1/AndroidManifest.xml:29:13-31:52
+168                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+168-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/msi/.gradle/caches/9.6.0/transforms/49de04a6603d62f5f76a4164d7f3598c/transformed/profileinstaller-1.4.1/AndroidManifest.xml:30:17-85
+169                android:value="androidx.startup" />
+169-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/msi/.gradle/caches/9.6.0/transforms/49de04a6603d62f5f76a4164d7f3598c/transformed/profileinstaller-1.4.1/AndroidManifest.xml:31:17-49
+170        </provider>
+171
+172        <meta-data
+172-->[com.google.android.gms:play-services-basement:18.9.0] /home/msi/.gradle/caches/9.6.0/transforms/ccb1e295ea491240c0bbbc7e7d7ffa1e/transformed/play-services-basement-18.9.0/AndroidManifest.xml:21:9-23:69
+173            android:name="com.google.android.gms.version"
+173-->[com.google.android.gms:play-services-basement:18.9.0] /home/msi/.gradle/caches/9.6.0/transforms/ccb1e295ea491240c0bbbc7e7d7ffa1e/transformed/play-services-basement-18.9.0/AndroidManifest.xml:22:13-58
+174            android:value="@integer/google_play_services_version" />
+174-->[com.google.android.gms:play-services-basement:18.9.0] /home/msi/.gradle/caches/9.6.0/transforms/ccb1e295ea491240c0bbbc7e7d7ffa1e/transformed/play-services-basement-18.9.0/AndroidManifest.xml:23:13-66
+175
+176        <service
+176-->[com.google.android.datatransport:transport-backend-cct:5.0.0] /home/msi/.gradle/caches/9.6.0/transforms/9cee38d326f6d9340ef593348d4f9169/transformed/transport-backend-cct-5.0.0/AndroidManifest.xml:26:9-32:19
+177            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+177-->[com.google.android.datatransport:transport-backend-cct:5.0.0] /home/msi/.gradle/caches/9.6.0/transforms/9cee38d326f6d9340ef593348d4f9169/transformed/transport-backend-cct-5.0.0/AndroidManifest.xml:27:13-103
+178            android:exported="false" >
+178-->[com.google.android.datatransport:transport-backend-cct:5.0.0] /home/msi/.gradle/caches/9.6.0/transforms/9cee38d326f6d9340ef593348d4f9169/transformed/transport-backend-cct-5.0.0/AndroidManifest.xml:28:13-37
+179            <meta-data
+179-->[com.google.android.datatransport:transport-backend-cct:5.0.0] /home/msi/.gradle/caches/9.6.0/transforms/9cee38d326f6d9340ef593348d4f9169/transformed/transport-backend-cct-5.0.0/AndroidManifest.xml:29:13-31:39
+180                android:name="backend:com.google.android.datatransport.cct.CctBackendFactory"
+180-->[com.google.android.datatransport:transport-backend-cct:5.0.0] /home/msi/.gradle/caches/9.6.0/transforms/9cee38d326f6d9340ef593348d4f9169/transformed/transport-backend-cct-5.0.0/AndroidManifest.xml:30:17-94
+181                android:value="cct" />
+181-->[com.google.android.datatransport:transport-backend-cct:5.0.0] /home/msi/.gradle/caches/9.6.0/transforms/9cee38d326f6d9340ef593348d4f9169/transformed/transport-backend-cct-5.0.0/AndroidManifest.xml:31:17-36
+182        </service>
+183        <service
+183-->[com.google.android.datatransport:transport-runtime:5.0.0] /home/msi/.gradle/caches/9.6.0/transforms/7844395e7071384e512d81e81978c0b4/transformed/transport-runtime-5.0.0/AndroidManifest.xml:24:9-28:19
+184            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService"
+184-->[com.google.android.datatransport:transport-runtime:5.0.0] /home/msi/.gradle/caches/9.6.0/transforms/7844395e7071384e512d81e81978c0b4/transformed/transport-runtime-5.0.0/AndroidManifest.xml:25:13-117
+185            android:exported="false"
+185-->[com.google.android.datatransport:transport-runtime:5.0.0] /home/msi/.gradle/caches/9.6.0/transforms/7844395e7071384e512d81e81978c0b4/transformed/transport-runtime-5.0.0/AndroidManifest.xml:26:13-37
+186            android:permission="android.permission.BIND_JOB_SERVICE" >
+186-->[com.google.android.datatransport:transport-runtime:5.0.0] /home/msi/.gradle/caches/9.6.0/transforms/7844395e7071384e512d81e81978c0b4/transformed/transport-runtime-5.0.0/AndroidManifest.xml:27:13-69
+187        </service>
+188
+189        <receiver
+189-->[com.google.android.datatransport:transport-runtime:5.0.0] /home/msi/.gradle/caches/9.6.0/transforms/7844395e7071384e512d81e81978c0b4/transformed/transport-runtime-5.0.0/AndroidManifest.xml:30:9-32:40
+190            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver"
+190-->[com.google.android.datatransport:transport-runtime:5.0.0] /home/msi/.gradle/caches/9.6.0/transforms/7844395e7071384e512d81e81978c0b4/transformed/transport-runtime-5.0.0/AndroidManifest.xml:31:13-132
+191            android:exported="false" />
+191-->[com.google.android.datatransport:transport-runtime:5.0.0] /home/msi/.gradle/caches/9.6.0/transforms/7844395e7071384e512d81e81978c0b4/transformed/transport-runtime-5.0.0/AndroidManifest.xml:32:13-37
+192        <receiver
+192-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/msi/.gradle/caches/9.6.0/transforms/49de04a6603d62f5f76a4164d7f3598c/transformed/profileinstaller-1.4.1/AndroidManifest.xml:34:9-52:20
+193            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+193-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/msi/.gradle/caches/9.6.0/transforms/49de04a6603d62f5f76a4164d7f3598c/transformed/profileinstaller-1.4.1/AndroidManifest.xml:35:13-76
+194            android:directBootAware="false"
+194-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/msi/.gradle/caches/9.6.0/transforms/49de04a6603d62f5f76a4164d7f3598c/transformed/profileinstaller-1.4.1/AndroidManifest.xml:36:13-44
+195            android:enabled="true"
+195-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/msi/.gradle/caches/9.6.0/transforms/49de04a6603d62f5f76a4164d7f3598c/transformed/profileinstaller-1.4.1/AndroidManifest.xml:37:13-35
+196            android:exported="true"
+196-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/msi/.gradle/caches/9.6.0/transforms/49de04a6603d62f5f76a4164d7f3598c/transformed/profileinstaller-1.4.1/AndroidManifest.xml:38:13-36
+197            android:permission="android.permission.DUMP" >
+197-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/msi/.gradle/caches/9.6.0/transforms/49de04a6603d62f5f76a4164d7f3598c/transformed/profileinstaller-1.4.1/AndroidManifest.xml:39:13-57
+198            <intent-filter>
+198-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/msi/.gradle/caches/9.6.0/transforms/49de04a6603d62f5f76a4164d7f3598c/transformed/profileinstaller-1.4.1/AndroidManifest.xml:40:13-42:29
+199                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+199-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/msi/.gradle/caches/9.6.0/transforms/49de04a6603d62f5f76a4164d7f3598c/transformed/profileinstaller-1.4.1/AndroidManifest.xml:41:17-91
+199-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/msi/.gradle/caches/9.6.0/transforms/49de04a6603d62f5f76a4164d7f3598c/transformed/profileinstaller-1.4.1/AndroidManifest.xml:41:25-88
+200            </intent-filter>
+201            <intent-filter>
+201-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/msi/.gradle/caches/9.6.0/transforms/49de04a6603d62f5f76a4164d7f3598c/transformed/profileinstaller-1.4.1/AndroidManifest.xml:43:13-45:29
+202                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+202-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/msi/.gradle/caches/9.6.0/transforms/49de04a6603d62f5f76a4164d7f3598c/transformed/profileinstaller-1.4.1/AndroidManifest.xml:44:17-85
+202-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/msi/.gradle/caches/9.6.0/transforms/49de04a6603d62f5f76a4164d7f3598c/transformed/profileinstaller-1.4.1/AndroidManifest.xml:44:25-82
+203            </intent-filter>
+204            <intent-filter>
+204-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/msi/.gradle/caches/9.6.0/transforms/49de04a6603d62f5f76a4164d7f3598c/transformed/profileinstaller-1.4.1/AndroidManifest.xml:46:13-48:29
+205                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+205-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/msi/.gradle/caches/9.6.0/transforms/49de04a6603d62f5f76a4164d7f3598c/transformed/profileinstaller-1.4.1/AndroidManifest.xml:47:17-88
+205-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/msi/.gradle/caches/9.6.0/transforms/49de04a6603d62f5f76a4164d7f3598c/transformed/profileinstaller-1.4.1/AndroidManifest.xml:47:25-85
+206            </intent-filter>
+207            <intent-filter>
+207-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/msi/.gradle/caches/9.6.0/transforms/49de04a6603d62f5f76a4164d7f3598c/transformed/profileinstaller-1.4.1/AndroidManifest.xml:49:13-51:29
+208                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+208-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/msi/.gradle/caches/9.6.0/transforms/49de04a6603d62f5f76a4164d7f3598c/transformed/profileinstaller-1.4.1/AndroidManifest.xml:50:17-95
+208-->[androidx.profileinstaller:profileinstaller:1.4.1] /home/msi/.gradle/caches/9.6.0/transforms/49de04a6603d62f5f76a4164d7f3598c/transformed/profileinstaller-1.4.1/AndroidManifest.xml:50:25-92
+209            </intent-filter>
+210        </receiver>
+211    </application>
+212
+213</manifest>

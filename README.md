@@ -1,262 +1,428 @@
-#GRUPO NUMERO 5
+# 🐾 PetCare HN — Sistema de Gestión Veterinaria
 
-José Fernando Orellana Reyes (202210010352)
+[![.NET](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.x-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org/)
+[![Android](https://img.shields.io/badge/Android-API%2024%2B-3DDC84?logo=android&logoColor=white)](https://developer.android.com/)
+[![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)](https://www.mysql.com/)
+[![Firebase](https://img.shields.io/badge/Firebase-FCM-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com/)
 
-Carlos Roberto Cardenas Martínez (202430010599)
+Sistema full-stack para la gestión de una clínica veterinaria: autenticación por roles, mascotas, citas, historial clínico, tienda, pedidos, cobros, reportes y notificaciones push.
 
-Jennifer Mariela Marquez Chacon (202330010411)
+Proyecto final del curso **PMOI-0602 — Grupo 5**.
 
-Michael Abad Diaz Castro (202310040165)
-
-Fernando Abad Diaz Castro (202410040257)
-
-Romel Donaldo Barahona Márquez (202410010359)
-
-##
-#
-
-
-# 🐾 PetCare HN - Sistema de Gestión Veterinaria (Huellitas)
-> **Rama de desarrollo**: `Prueba_Local`  
-> **Módulos clave**: 
-> 1. Historial Completo de Citas por Mascota (Trazabilidad clínica para Administrador y Veterinario).
-> 2. Registro y Actualización de Observaciones Clínicas por el Veterinario.  
-> **Arquitectura**: Full-Stack (.NET 10 Web API + Android Kotlin con Jetpack Compose MVVM + MySQL Remoto).
+- **API desplegada:** <https://apiveterinaria.orellanawebserver.space>
+- **Documentación interactiva (Swagger):** <https://apiveterinaria.orellanawebserver.space/api-docs>
+- **App Android:** Kotlin + Jetpack Compose + MVVM
 
 ---
 
-## 📑 Tabla de Contenidos
-1. [Visión General del Sistema](#-visión-general-del-sistema)
-2. [Requisitos Previos de Entorno](#-requisitos-previos-de-entorno)
-3. [Parámetros de Configuración (Placeholders)](#-parámetros-de-configuración-placeholders)
-4. [Paso 1: Configurar y Levantar la Base de Datos](#-paso-1-configurar-y-levantar-la-base-de-datos)
-5. [Paso 2: Configurar y Levantar el Backend (.NET 10 API)](#-paso-2-configurar-y-levantar-el-backend-net-10-api)
-6. [Paso 3: Configurar y Ejecutar la App Móvil (Android)](#-paso-3-configurar-y-ejecutar-la-app-móvil-android)
-7. [Documentación de Endpoints Implementados](#-documentación-de-endpoints-implementados)
-8. [Matriz de Roles y Permisos](#-matriz-de-roles-y-permisos)
-9. [Guía de Solución de Problemas (Troubleshooting)](#-guía-de-solución-de-problemas-troubleshooting)
+## 📑 Contenido
+
+1. [Descripción general](#-descripción-general)
+2. [Funcionalidades](#-funcionalidades)
+3. [Arquitectura](#-arquitectura)
+4. [Estructura del repositorio](#-estructura-del-repositorio)
+5. [Tecnologías](#-tecnologías)
+6. [Requisitos previos](#-requisitos-previos)
+7. [Instalación](#-instalación)
+8. [Variables de entorno](#-variables-de-entorno)
+9. [Endpoints principales](#-endpoints-principales)
+10. [Roles y permisos](#-roles-y-permisos)
+11. [Pruebas](#-pruebas)
+12. [Solución de problemas](#-solución-de-problemas)
+13. [Equipo](#-equipo)
 
 ---
 
-## 🎯 Visión General del Sistema
+## 🎯 Descripción general
 
-El sistema permite gestionar la atención clínica de pacientes de la veterinaria con las siguientes reglas de negocio:
-* **Trazabilidad clínica total**: Las citas registradas nunca se borran físicamente (`citas`), conservando sus estados: `PENDIENTE`, `CONFIRMADA`, `ATENDIDA` y `CANCELADA`.
-* **Historial compartido**: Tanto el **Administrador** como **cualquier Veterinario** pueden auditar el historial clínico de cualquier mascota sin restricciones de autoría.
-* **Observaciones clínicas dinámicas**: Al consultar el historial o atender citas, el veterinario puede agregar o editar observaciones clínicas directamente sobre cada cita/consulta (`consultas.observaciones`).
+PetCare HN permite administrar la operación completa de una veterinaria desde una API REST y una aplicación Android:
 
----
+- **Administrador:** gestiona usuarios, veterinarios, servicios, productos, reportes y cobros.
+- **Veterinario:** atiende citas, registra consultas y actualiza observaciones clínicas.
+- **Dueño:** registra sus mascotas, agenda citas, compra productos y consulta el historial de sus mascotas.
 
-## 💻 Requisitos Previos de Entorno
-
-Asegúrate de contar con las siguientes herramientas instaladas en tu equipo de desarrollo:
-
-* **.NET SDK**: Versión `10.0` o superior ([Descargar .NET](https://dotnet.microsoft.com/download)).
-* **Android Studio**: Versión `Ladybug` / `Meerkat` o superior ([Descargar Android Studio](https://developer.android.com/studio)).
-* **Java SDK (JDK)**: JBR 21 (incluido dentro del directorio de instalación de Android Studio).
-* **Cliente SQL**: [Antares SQL](https://antares-sql.app/downloads), DBeaver o MySQL Workbench.
-* **Dispositivo Android / Emulador**: API 26 en adelante (recomendado: Emulador Android API 34 o 35 con 4 GB de RAM).
+Las citas conservan trazabilidad completa (`PENDIENTE`, `CONFIRMADA`, `ATENDIDA`, `CANCELADA`) y nunca se eliminan físicamente. El historial clínico es compartido entre administradores y veterinarios.
 
 ---
 
-## 🔑 Parámetros de Configuración (Placeholders)
+## ✨ Funcionalidades
 
-> **Instrucciones para el desarrollador**: Reemplaza los siguientes `<PLACEHOLDERS>` con los valores asignados a tu máquina o entorno:
-
-| Variable de Configuración | Descripción del Placeholder | Valor sugerido / Ejemplo |
-| :--- | :--- | :--- |
-| `<TU_IP_LOCAL>` | Dirección IPv4 de tu PC en la red local (obtenida con `ipconfig`) | `192.168.100.15` |
-| `<PUERTO_API>` | Puerto TCP donde escucha la Web API en tu máquina | `5000` |
-| `<HOST_MYSQL>` | Dirección IP o Hostname del servidor de base de datos MySQL | `192.168.100.20` |
-| `<PUERTO_MYSQL>` | Puerto del servidor MySQL | `510` |
-| `<NOMBRE_BD>` | Nombre de la base de datos | `MPF` |
-| `<USUARIO_MYSQL>` | Usuario de conexión a MySQL | `GRUPO5` |
-| `<PASSWORD_MYSQL>` | Contraseña del usuario de MySQL | `011081` |
-| `<JWT_SECRET>` | Clave secreta para generación y firma de tokens JWT | *(Cadena de al menos 32 caracteres)* |
-| `<EMAIL_ADMIN>` | Correo para inicio de sesión de Administrador | `admin@huellitas.hn` |
-| `<PASSWORD_ADMIN>` | Contraseña de Administrador | `Admin12345*` |
-| `<EMAIL_VET>` | Correo para inicio de sesión de Veterinario | `veterinario@demo.hn` |
-| `<PASSWORD_VET>` | Contraseña de Veterinario | `Demo12345` |
+- 🔐 Autenticación con **JWT** (access token + refresh token), verificación de correo y recuperación de contraseña.
+- 👥 Control de acceso por roles: `ADMINISTRADOR`, `VETERINARIO` y `DUENO`.
+- 🐶 Registro y gestión de mascotas, fotos y carné de vacunación.
+- 📅 Agenda de citas con disponibilidad por veterinario y control de estados.
+- 🩺 Historial clínico por mascota, consultas, diagnósticos, tratamientos y observaciones.
+- 🛍️ Tienda, carrito, pedidos y cambios de estado.
+- 💳 Cobros de citas y pedidos, con reportes de ventas y citas.
+- 🔔 Notificaciones push con **Firebase Cloud Messaging** y recordatorios automáticos de citas.
+- ✉️ Correos transaccionales mediante SMTP.
+- 📊 Reportes administrativos.
 
 ---
 
-## 🗄️ Paso 1: Configurar y Levantar la Base de Datos
+## 🏗️ Arquitectura
 
-1. Abre tu gestor SQL favorito (ej. **Antares SQL**).
-2. Crea una nueva conexión con los siguientes parámetros:
-   * **Host**: `<HOST_MYSQL>` (ej. `192.168.100.20`)
-   * **Port**: `<PUERTO_MYSQL>` (ej. `510`)
-   * **Database**: `<NOMBRE_BD>` (ej. `MPF`)
-   * **Username**: `<USUARIO_MYSQL>` (ej. `GRUPO5`)
-   * **Password**: `<PASSWORD_MYSQL>` (ej. `011081`)
-3. Conéctate y verifica que existan las tablas principales: `usuarios`, `roles`, `mascotas`, `citas` y `consultas`.
+```mermaid
+flowchart LR
+    subgraph Mobile["📱 App Android — Kotlin + Compose"]
+        UI["UI / MVVM"]
+        FCMClient["Firebase Messaging"]
+    end
 
----
+    subgraph Backend["🖥️ API REST — .NET 10"]
+        API["Controllers<br/>JWT · Validación"]
+        APP["Application<br/>Casos de uso"]
+        INF["Infrastructure<br/>EF Core · SMTP · Firebase Admin"]
+    end
 
-## ⚙️ Paso 2: Configurar y Levantar el Backend (.NET 10 API)
+    DB[("🗄️ MySQL<br/>Base MPF")]
+    FCM["🔥 Firebase Cloud Messaging"]
+    SMTP["✉️ Servidor SMTP"]
 
-### 1. Configurar `appsettings.json`
-Edita el archivo `api-net/src/PetCare.Api/appsettings.json` y define tus credenciales:
-
-```json
-{
-  "ConnectionStrings": {
-    "MySql": "Server=<HOST_MYSQL>;Port=<PUERTO_MYSQL>;Database=<NOMBRE_BD>;User ID=<USUARIO_MYSQL>;Password=<PASSWORD_MYSQL>;SslMode=Preferred;"
-  },
-  "Jwt": {
-    "Secret": "<JWT_SECRET>",
-    "AccessMinutes": 30
-  },
-  "Seed": {
-    "AdminEmail": "<EMAIL_ADMIN>",
-    "AdminPassword": "<PASSWORD_ADMIN>",
-    "DemoPassword": "<PASSWORD_VET>"
-  }
-}
+    UI -->|HTTPS + JWT| API
+    API --> APP
+    APP --> INF
+    INF -->|Entity Framework Core| DB
+    INF -->|Enviar push| FCM
+    FCM -->|Notificación| FCMClient
+    INF -->|Correos| SMTP
+    FCMClient --> UI
 ```
 
-### 2. Restaurar, Probar y Correr la API
-Desde una consola de comandos en la raíz del proyecto (`PMO-0602`):
+**Flujo de una notificación push:**
 
-```powershell
-# 1. Restaurar paquetes NuGet
-dotnet restore api-net/PetCare.sln
+1. La app inicia sesión y registra su token FCM en `POST /api/usuarios/me/dispositivos`.
+2. La API guarda el token asociado al usuario en MySQL.
+3. Al ocurrir un evento (cita, pedido, recordatorio o prueba), la API guarda la notificación y usa **Firebase Admin** para enviarla.
+4. FCM entrega el mensaje al dispositivo, donde `FcmService` lo muestra con el canal `petcare_recordatorios`.
 
-# 2. Ejecutar la suite completa de pruebas unitarias (38 tests)
-dotnet test api-net/tests/PetCare.Tests/PetCare.Tests.csproj
-
-# 3. Iniciar la API escuchando en todas las interfaces de red locales
-dotnet run --project api-net/src/PetCare.Api --urls "http://0.0.0.0:<PUERTO_API>"
-```
-
-> **Verificación**: Abre en tu navegador `http://localhost:<PUERTO_API>/api-docs` para explorar la documentación interactiva de Swagger.
+> Si `Firebase:ServiceAccountPath` no está configurado, la API funciona en modo desarrollo: guarda la notificación y escribe `[push-dev]` en consola, pero no envía push.
 
 ---
 
-## 📱 Paso 3: Configurar y Ejecutar la App Móvil (Android)
+## 📁 Estructura del repositorio
 
-### 1. Configurar la URL Base de la API
-1. En Windows, obtén tu IP local ejecutando `ipconfig` (busca el adaptador conectado a tu red Wi-Fi o Ethernet).
-2. Abre el archivo `app/build.gradle.kts` y actualiza la constante `API_BASE_URL`:
-
-```kotlin
-// Reemplaza <TU_IP_LOCAL> y <PUERTO_API> con tus valores:
-buildConfigField("String", "API_BASE_URL", "\"http://<TU_IP_LOCAL>:<PUERTO_API>\"")
-// Ejemplo: buildConfigField("String", "API_BASE_URL", "\"http://192.168.100.15:5000\"")
+```text
+Proyecto-12-PMOI-0602-Grupo5/
+├── api/                          # Backend .NET 10 (Clean Architecture)
+│   ├── src/
+│   │   ├── PetCare.Api/          # Controladores, JWT, Swagger, configuración
+│   │   ├── PetCare.Application/  # Casos de uso, DTOs, validaciones
+│   │   ├── PetCare.Domain/       # Entidades y reglas de negocio
+│   │   └── PetCare.Infrastructure/ # EF Core, repositorios, SMTP, FCM, jobs
+│   ├── tests/PetCare.Tests/      # xUnit + Moq
+│   ├── PetCare.slnx
+│   └── README.md                 # Detalle técnico del backend
+├── mobile/                       # App Android (Kotlin + Jetpack Compose)
+│   ├── src/main/java/com/uth/proyectofinal/
+│   ├── src/main/res/
+│   └── build.gradle.kts
+├── docs/                         # Evidencias de pruebas y colecciones Postman
+├── .env.example                  # Plantilla de variables de entorno
+└── README.md
 ```
 
-### 2. Configuración Recomendada del Emulador (Android Virtual Device)
-Para evitar que el emulador se congele en el inicio:
-* En **Android Studio** ve a: *Tools* > *Device Manager*.
-* Edita tu AVD (ej. Pixel) > *Show Advanced Settings*:
-  * **RAM**: `4096 MB` (mínimo recomendado para imágenes API 34+).
-  * **VM Heap**: `512 MB`.
-
-### 3. Compilar e Instalar el APK
-
-```powershell
-# 1. Configurar JAVA_HOME si no está en las variables globales de Windows
-$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
-
-# 2. Compilar el proyecto Android
-.\gradlew.bat assembleDebug
-
-# 3. Mapear el puerto en ADB (opcional si usas emulador o cable USB)
-$adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
-& $adb reverse tcp:<PUERTO_API> tcp:<PUERTO_API>
-
-# 4. Instalar y abrir la app
-& $adb install -r "app/build/outputs/apk/debug/app-debug.apk"
-& $adb shell am start -n com.uth.proyectofinal/.MainActivity
-```
+> `petcare-publish/` es una carpeta generada con `dotnet publish` para desplegar la API. No se debe editar manualmente.
 
 ---
 
-## 📡 Documentación de Endpoints Implementados
+## 🧰 Tecnologías
 
-### 1. Historial de Citas por Mascota
-* **Ruta**: `GET /api/mascotas/{id}/citas`
-* **Autorización**: `Bearer Token` (`ADMINISTRADOR`, `VETERINARIO` o `DUENO` de la mascota).
-* **Descripción**: Devuelve todas las citas de la mascota ordenadas cronológicamente de forma descendente, incluyendo estado, servicio, dueño, veterinario asignado y detalles de la consulta si fue atendida.
-* **Respuesta exitosa (`200 OK`)**:
-```json
-{
-  "success": true,
-  "data": [
-    {
-      "id": 7,
-      "fecha": "2027-04-28",
-      "hora": "08:00",
-      "estado": "ATENDIDA",
-      "servicio": { "id": 1, "nombre": "Consulta general", "precio": 350.00 },
-      "veterinario": { "id": 2, "nombre": "Dra. Ana Martínez" },
-      "dueno": { "id": 4, "nombre": "Cliente Demo" },
-      "consulta": {
-        "id": 3,
-        "diagnostico": "Sano",
-        "tratamiento": "Ninguno",
-        "observaciones": "Mascota en excelente estado post-tratamiento.",
-        "peso": 25.4
-      }
-    }
-  ]
-}
-```
-
-### 2. Agregar / Editar Observación Clínica
-* **Ruta**: `PATCH /api/citas/{id}/observaciones`
-* **Autorización**: `Bearer Token` (`ADMINISTRADOR` o `VETERINARIO`).
-* **Descripción**: Permite a cualquier veterinario o administrador agregar o actualizar observaciones clínicas en una cita del historial. Si la cita ya tiene consulta, actualiza `consultas.observaciones`; si aún no la tenía, crea la consulta clínica automáticamente.
-* **Cuerpo de la petición (`Body`)**:
-```json
-{
-  "observaciones": "Mascota presentó leve deshidratación, se administraron sueros de rehidratación."
-}
-```
-* **Respuesta exitosa (`200 OK`)**:
-```json
-{
-  "success": true,
-  "data": {
-    "id": 3,
-    "citaId": 7,
-    "diagnostico": "Consulta médica",
-    "observaciones": "Mascota presentó leve deshidratación, se administraron sueros de rehidratación."
-  }
-}
-```
+| Capa | Tecnologías |
+|---|---|
+| **Backend** | .NET 10, ASP.NET Core Web API, Clean Architecture, EF Core, MySQL, JWT, FluentValidation, Swagger |
+| **Mobile** | Kotlin, Jetpack Compose, MVVM, Navigation Compose, Retrofit + OkHttp, Coil, EncryptedSharedPreferences |
+| **Notificaciones** | Firebase Cloud Messaging (cliente) + Firebase Admin SDK (servidor) |
+| **Correo** | MailKit / SMTP |
+| **Pruebas** | xUnit + Moq |
+| **Base de datos** | MySQL 8 |
 
 ---
 
-## 🛡️ Matriz de Roles y Permisos
+## ✅ Requisitos previos
+
+- **.NET SDK 10** ([descargar](https://dotnet.microsoft.com/download))
+- **Android Studio** Ladybug / Meerkat o superior
+- **JDK 21** (incluido con Android Studio)
+- **MySQL 8** (local o remoto)
+- **Proyecto de Firebase** con una app Android registrada (para push)
+- **Emulador Android API 26+ con Google Play Services** o dispositivo físico
+- Git
+
+---
+
+## 🚀 Instalación
+
+### 1. Clonar el repositorio
+
+```bash
+git clone https://github.com/FernandoOrellana/Proyecto-12-PMOI-0602-Grupo5.git
+cd Proyecto-12-PMOI-0602-Grupo5
+```
+
+### 2. Configurar variables de entorno
+
+```bash
+cp .env.example .env
+```
+
+Edita `.env` con tus credenciales y cárgalo en la terminal:
+
+```bash
+set -a && source .env && set +a
+```
+
+> En Windows PowerShell puedes definir las variables manualmente o usar `dotnet user-secrets`. ASP.NET Core también lee `appsettings.json`, pero las variables de entorno tienen prioridad.
+
+### 3. Preparar la base de datos
+
+Crea la base y un usuario de aplicación:
+
+```sql
+CREATE DATABASE MPF CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'petcare'@'%' IDENTIFIED BY 'TU_CLAVE';
+GRANT ALL PRIVILEGES ON MPF.* TO 'petcare'@'%';
+FLUSH PRIVILEGES;
+```
+
+Actualiza `ConnectionStrings__MySql` en `.env` con esos datos.
+
+### 4. Ejecutar el backend
+
+```bash
+# Restaurar y compilar
+dotnet restore api/PetCare.slnx
+dotnet build api/PetCare.slnx
+
+# Crear el esquema (idempotente)
+dotnet run --project api/src/PetCare.Api -- migrate
+
+# Crear usuarios y datos iniciales (solo si la base está vacía)
+dotnet run --project api/src/PetCare.Api -- seed
+
+# Levantar la API
+dotnet run --project api/src/PetCare.Api --urls "http://0.0.0.0:5000"
+```
+
+Verifica:
+
+- Salud: <http://localhost:5000/health>
+- Swagger: <http://localhost:5000/api-docs>
+
+**Credenciales iniciales** (según `Seed` en `.env`):
+
+| Rol | Correo | Contraseña |
+|---|---|---|
+| Administrador | `admin@huellitas.hn` | La definida en `Seed__AdminPassword` |
+| Veterinario | `veterinario@demo.hn` | La definida en `Seed__DemoPassword` |
+| Dueño | `dueno@demo.hn` | La definida en `Seed__DemoPassword` |
+
+### 5. Configurar Firebase (notificaciones push)
+
+#### 5.1 Cliente Android
+
+1. En [Firebase Console](https://console.firebase.google.com), crea o abre el proyecto.
+2. Agrega una app Android con el package **`com.uth.proyectofinal`**.
+3. Descarga `google-services.json` y colócalo en:
+
+```text
+mobile/google-services.json
+```
+
+#### 5.2 Servidor (.NET)
+
+1. En Firebase Console ve a **⚙️ Configuración del proyecto → Cuentas de servicio**.
+2. Pulsa **Generar nueva clave privada**.
+3. Guarda el JSON en:
+
+```text
+api/src/PetCare.Api/firebase-service-account.json
+```
+
+4. Verifica que `.env` tenga:
+
+```env
+Firebase__ServiceAccountPath=firebase-service-account.json
+```
+
+> Ambos archivos están en `.gitignore` y **nunca deben subirse al repositorio**. Si no configuras la cuenta de servicio, la API solo registrará las notificaciones sin enviarlas.
+
+### 6. Ejecutar la app Android
+
+Configura la URL de la API. Para el emulador Android, `10.0.2.2` apunta a la máquina host:
+
+```bash
+echo "API_BASE_URL=http://10.0.2.2:5000" >> local.properties
+```
+
+También puedes usar una variable de entorno:
+
+```bash
+API_BASE_URL="http://192.168.1.50:5000" ./gradlew :mobile:assembleDebug
+```
+
+Compila e instala:
+
+```bash
+./gradlew :mobile:assembleDebug
+adb install -r mobile/build/outputs/apk/debug/mobile-debug.apk
+```
+
+> Para un dispositivo físico, usa la IP LAN de tu PC y asegúrate de que la API escuche en `0.0.0.0`. El emulador debe incluir **Google Play Services** para recibir notificaciones FCM.
+
+---
+
+## 🔐 Variables de entorno
+
+El archivo [`.env.example`](.env.example) contiene la plantilla completa. Las principales son:
+
+| Variable | Descripción | Ejemplo |
+|---|---|---|
+| `ConnectionStrings__MySql` | Cadena de conexión MySQL | `Server=localhost;Port=3306;Database=MPF;...` |
+| `Jwt__Secret` | Secreto para firmar los JWT (≥ 32 caracteres) | `cadena_larga_aleatoria` |
+| `Jwt__AccessMinutes` | Vigencia del access token | `30` |
+| `App__PublicBaseUrl` | URL pública usada en correos/enlaces | `https://api.ejemplo.com` |
+| `App__ZonaHoraria` | Zona horaria de la veterinaria | `America/Tegucigalpa` |
+| `Seed__AdminEmail` | Correo del administrador inicial | `admin@huellitas.hn` |
+| `Seed__AdminPassword` | Contraseña del administrador inicial | `********` |
+| `Seed__DemoPassword` | Contraseña de usuarios demo | `********` |
+| `Firebase__ServiceAccountPath` | Ruta de la cuenta de servicio FCM | `firebase-service-account.json` |
+| `Smtp__Host` / `Smtp__User` / `Smtp__Password` | Servidor de correo | `smtp.gmail.com` |
+| `API_BASE_URL` | URL de la API usada por la app | `http://10.0.2.2:5000` |
+
+---
+
+## 📡 Endpoints principales
+
+Todas las rutas (excepto login/registro) requieren `Authorization: Bearer <accessToken>`.
+
+| Módulo | Endpoint | Descripción |
+|---|---|---|
+| **Auth** | `POST /api/auth/login` | Iniciar sesión |
+| | `POST /api/auth/register` | Registro de dueño |
+| | `POST /api/auth/verify-email` | Verificar correo |
+| | `POST /api/auth/refresh` | Renovar token |
+| | `GET /api/auth/me` | Usuario autenticado |
+| **Mascotas** | `GET/POST /api/mascotas` | Listar / registrar mascotas |
+| | `GET/PUT/DELETE /api/mascotas/{id}` | Detalle / editar / eliminar |
+| | `GET /api/mascotas/{id}/historial` | Historial clínico |
+| | `GET /api/mascotas/{id}/carne` | Carné de vacunación |
+| | `GET /api/mascotas/{id}/citas` | Citas de la mascota |
+| **Citas** | `POST/GET /api/citas` | Agendar / listar |
+| | `PATCH /api/citas/{id}/cancelar` | Cancelar |
+| | `PATCH /api/citas/{id}/iniciar` | Iniciar atención |
+| | `POST /api/citas/{id}/consulta` | Registrar consulta |
+| | `PATCH /api/citas/{id}/observaciones` | Actualizar observaciones |
+| **Catálogo** | `GET /api/especies`, `/vacunas`, `/servicios`, `/veterinarios` | Catálogos |
+| | `GET /api/veterinarios/{id}/disponibilidad` | Horarios disponibles |
+| **Tienda** | `GET /api/productos` | Productos |
+| | `POST/GET /api/pedidos` | Crear / listar pedidos |
+| | `PATCH /api/pedidos/{id}/estado` | Cambiar estado |
+| **Notificaciones** | `POST /api/usuarios/me/dispositivos` | Registrar token FCM |
+| | `GET /api/notificaciones` | Listar notificaciones |
+| | `PATCH /api/notificaciones/{id}/leer` | Marcar como leída |
+| | `POST /api/notificaciones/prueba` | Enviar notificación de prueba |
+| **Admin** | `POST/PUT/DELETE /api/admin/productos` | Gestión de productos |
+| | `POST/PUT/DELETE /api/admin/servicios` | Gestión de servicios |
+| | `POST/PUT /api/admin/veterinarios` | Gestión de veterinarios |
+| | `GET /api/admin/reportes/ventas`, `/reportes/citas` | Reportes |
+| | `POST /api/admin/recordatorios/ejecutar` | Ejecutar recordatorios |
+
+La documentación completa está disponible en **Swagger UI**: `/api-docs`.
+
+---
+
+## 🛡️ Roles y permisos
 
 | Funcionalidad | Dueño (`DUENO`) | Veterinario (`VETERINARIO`) | Administrador (`ADMINISTRADOR`) |
-| :--- | :---: | :---: | :---: |
-| Ver historial de sus propias mascotas | ✅ Sí | ✅ Sí | ✅ Sí |
-| Ver historial de **cualquier** mascota | ❌ No | ✅ Sí | ✅ Sí |
-| Ver citas de otros veterinarios | ❌ No | ✅ Sí (Trazabilidad clínica) | ✅ Sí |
-| Agregar / Editar Observaciones | ❌ No | ✅ Sí | ✅ Sí |
-| Registrar nueva consulta médica | ❌ No | ✅ Sí | ✅ Sí |
+|---|:---:|:---:|:---:|
+| Ver historial de sus propias mascotas | ✅ | ✅ | ✅ |
+| Ver historial de cualquier mascota | ❌ | ✅ | ✅ |
+| Agendar / cancelar sus citas | ✅ | — | — |
+| Atender citas y registrar consultas | ❌ | ✅ | ✅ |
+| Agregar / editar observaciones clínicas | ❌ | ✅ | ✅ |
+| Gestionar productos, servicios y veterinarios | ❌ | ❌ | ✅ |
+| Ver reportes y cobros | ❌ | ❌ | ✅ |
 
 ---
 
-## 🔧 Guía de Solución de Problemas (Troubleshooting)
+## 🧪 Pruebas
 
-### A. "Sin conexión con el servidor. Revisa tu internet" en la app móvil
-* **Causa**: Las versiones modernas de Android (API 28+) bloquean por defecto cualquier conexión HTTP sin cifrar (`http://...`).
-* **Solución**: 
-  1. Verifica que `app/src/main/AndroidManifest.xml` contenga `android:usesCleartextTraffic="true"`.
-  2. Verifica que `app/src/main/res/xml/network_security_config.xml` tenga declaradas las IPs locales.
-  3. Revisa que `API_BASE_URL` en `app/build.gradle.kts` tenga la IP real de tu PC y que la API esté corriendo en `http://0.0.0.0:5000`.
+```bash
+# Backend: pruebas unitarias y de autorización
+dotnet test api/tests/PetCare.Tests/PetCare.Tests.csproj
+```
 
-### B. "InvalidCastException: System.DateTime to System.DateOnly" en .NET
-* **Causa**: El driver `MySql.EntityFrameworkCore` mapea las columnas `DATE` de MySQL como `DateTime`, lo que genera incompatibilidad con las entidades C# que usan `DateOnly`.
-* **Solución**: En `PetCareDbContext.cs` ya están configurados los `ValueConverter<DateOnly, DateTime>` en `OnModelCreating`. Mantén siempre esos conversores activos.
+La suite cubre reglas de negocio, casos de uso, validaciones y autorización por roles.
 
-### C. El emulador inicia congelado o en pantalla negra
-* **Causa**: La imagen AVD se quedó sin memoria o el archivo snapshot se corrompió al cerrarse de golpe.
-* **Solución**: En Android Studio abre *Device Manager*, haz clic derecho sobre el emulador y selecciona **Cold Boot Now**. Si persiste, elimina la carpeta de snapshots temporales en `~/.android/avd/<NOMBRE_AVD>.avd/snapshots/default_boot/`.
+Para compilar la app:
 
-### D. Error 401 Unauthorized al iniciar sesión
-* **Causa**: La contraseña en la base de datos remota difiere de la esperada por el código.
-* **Solución**: Usa las credenciales sincronizadas (`Admin12345*` para admin y `Demo12345` para veterinarios y dueños demo). Si creas usuarios nuevos, asegúrate de que el campo `email_verificado` esté en `1` en la tabla `usuarios`.
+```bash
+./gradlew :mobile:assembleDebug
+```
+
+---
+
+## 🔧 Solución de problemas
+
+### La app muestra "Sin conexión con el servidor"
+
+- Verifica que `API_BASE_URL` apunte a la IP correcta.
+- Para el emulador usa `http://10.0.2.2:5000`; para un dispositivo físico, la IP LAN de tu PC.
+- La API debe escuchar en `0.0.0.0`, no solo en `localhost`.
+- El proyecto ya incluye `android:usesCleartextTraffic="true"` y `network_security_config.xml` para desarrollo local.
+
+### Error 401 Unauthorized
+
+- Revisa el correo y la contraseña.
+- Confirma que el usuario tenga `email_verificado = 1` en MySQL.
+- Si cambiaste `Jwt__Secret`, los tokens anteriores dejan de ser válidos: vuelve a iniciar sesión.
+
+### Error de conexión a MySQL
+
+- Comprueba host, puerto, usuario y contraseña en `ConnectionStrings__MySql`.
+- Si la base es remota, verifica que el usuario tenga permisos desde tu IP.
+- Ejecuta `migrate` para crear las tablas.
+
+### Las notificaciones push no llegan
+
+1. Confirma que `mobile/google-services.json` existe y corresponde al package `com.uth.proyectofinal`.
+2. Confirma que `api/src/PetCare.Api/firebase-service-account.json` existe y que `Firebase__ServiceAccountPath` apunta a él.
+3. Usa un emulador **con Google Play Services** o un dispositivo físico.
+4. Acepta el permiso de notificaciones (`POST_NOTIFICATIONS`) en Android 13+.
+5. Inicia sesión en la app para registrar el token FCM y prueba con `POST /api/notificaciones/prueba`.
+6. Si la API escribe `[push-dev]` en consola, Firebase no está activo: revisa la ruta de la cuenta de servicio.
+
+### El emulador inicia congelado o en pantalla negra
+
+- En Android Studio: **Device Manager → Cold Boot Now**.
+- Asigna al AVD al menos **4 GB de RAM** y **512 MB de VM Heap**.
+
+### `InvalidCastException: System.DateTime to System.DateOnly`
+
+- El `PetCareDbContext` ya incluye los conversores `DateOnly ↔ DateTime` en `OnModelCreating`. No los elimines.
+
+---
+
+## 👥 Equipo
+
+| Integrante | Cuenta |
+|---|---|
+| José Fernando Orellana Reyes | 202210010352 |
+| Carlos Roberto Cardenas Martínez | 202430010599 |
+| Jennifer Mariela Marquez Chacon | 202330010411 |
+| Michael Abad Diaz Castro | 202310040165 |
+| Fernando Abad Diaz Castro | 202410040257 |
+| Romel Donaldo Barahona Márquez | 202410010359 |
+
+---
+
+## 📚 Documentación adicional
+
+- [`api/README.md`](api/README.md) — Detalle técnico del backend.
+- [`docs/pruebas/README.md`](docs/pruebas/README.md) — Evidencias de pruebas y colecciones Postman.
+
+---
+
+> **Nota académica:** proyecto desarrollado para la asignatura PMOI-0602. Las credenciales incluidas en archivos de ejemplo son placeholders; no publiques secretos reales en el repositorio.
