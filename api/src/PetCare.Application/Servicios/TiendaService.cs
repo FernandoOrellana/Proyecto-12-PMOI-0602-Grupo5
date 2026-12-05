@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using PetCare.Application.Abstracciones;
 using PetCare.Application.Common;
 using PetCare.Application.Contratos;
@@ -9,10 +10,16 @@ public class TiendaService(
     IProductoRepositorio productos,
     IPedidoRepositorio pedidos,
     ICobroRepositorio cobros,
+    IUsuarioRepositorio usuarios,
+    INotificacionRepositorio notificaciones,
+    IPushSender push,
     IUnitOfWork uow,
     IReloj reloj,
-    Mapeador mapeador)
+    Mapeador mapeador,
+    ILogger<TiendaService> logger)
 {
+    private readonly Notificador _notificador = new(notificaciones, push, uow, reloj);
+
     public async Task<Pagina<ProductoDto>> ListarProductosAsync(string? categoria, int page, int limit, CancellationToken ct)
     {
         var (items, total) = await productos.PaginarAsync(categoria, true, page, limit, ct);
@@ -56,7 +63,10 @@ public class TiendaService(
         pedido.Total = Reglas.Total(pedido.Items.Select(i => i.Subtotal));
         pedidos.Agregar(pedido);
         await uow.GuardarAsync(ct);
-        return mapeador.Pedido(await Cargar(pedido.Id, ct));
+
+        var cargado = await Cargar(pedido.Id, ct);
+        await NotificarAdministradoresAsync(pedido, cargado.Cliente?.Nombre, ct);
+        return mapeador.Pedido(cargado);
     }
 
     public async Task<Pagina<PedidoDto>> ListarPedidosAsync(Actor actor, int page, int limit, CancellationToken ct)
@@ -95,7 +105,54 @@ public class TiendaService(
         }
         pedido.Estado = nuevo;
         await uow.GuardarAsync(ct);
+
+        if (nuevo == EstadoPedido.LISTO_PARA_RECOGER)
+            await NotificarPedidoListoAsync(pedido, ct);
+
         return mapeador.Pedido(pedido);
+    }
+
+    private async Task NotificarAdministradoresAsync(Pedido pedido, string? cliente, CancellationToken ct)
+    {
+        try
+        {
+            var admins = await usuarios.PorRolAsync(Roles.Administrador, ct);
+            var resumen = string.Join(", ", pedido.Items.Select(i => $"{i.Cantidad}x {i.NombreProducto}"));
+            var mensaje = $"{cliente ?? "Un cliente"} realizó el pedido #{pedido.Id} por L {pedido.Total:0.00}. Productos: {resumen}.";
+
+            foreach (var admin in admins)
+            {
+                try
+                {
+                    await _notificador.EnviarAsync(admin.Id, "Nuevo pedido recibido", mensaje, "PEDIDO", ct);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    logger.LogError(ex, "No se pudo notificar al administrador {AdminId} sobre el pedido {PedidoId}", admin.Id, pedido.Id);
+                }
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogError(ex, "No se pudo notificar a los administradores sobre el pedido {PedidoId}", pedido.Id);
+        }
+    }
+
+    private async Task NotificarPedidoListoAsync(Pedido pedido, CancellationToken ct)
+    {
+        try
+        {
+            await _notificador.EnviarAsync(
+                pedido.ClienteId,
+                "Pedido listo para recoger",
+                $"Tu pedido #{pedido.Id} está listo para recoger. Puedes pasar a pagar y retirarlo. Total: L {pedido.Total:0.00}.",
+                "PEDIDO",
+                ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogError(ex, "No se pudo notificar al cliente {ClienteId} que el pedido {PedidoId} está listo", pedido.ClienteId, pedido.Id);
+        }
     }
 
     private async Task<Pedido> Cargar(int id, CancellationToken ct) =>

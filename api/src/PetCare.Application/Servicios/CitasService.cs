@@ -139,6 +139,7 @@ public class CitasService(
         citas.AgregarConsulta(consulta);
         await uow.GuardarAsync(ct);
         consulta.Veterinario = cita.Veterinario;
+        await NotificarCitaFinalizadaAsync(cita, ct);
         return mapeador.Consulta(consulta);
     }
 
@@ -155,6 +156,7 @@ public class CitasService(
         }
         else
         {
+            var finaliza = cita.Estado is EstadoCita.PENDIENTE or EstadoCita.CONFIRMADA or EstadoCita.EN_CONSULTA;
             consulta = new Consulta
             {
                 CitaId = cita.Id,
@@ -164,14 +166,32 @@ public class CitasService(
                 Diagnostico = "Consulta médica",
                 Observaciones = observaciones?.Trim(),
             };
-            if (cita.Estado == EstadoCita.PENDIENTE || cita.Estado == EstadoCita.CONFIRMADA || cita.Estado == EstadoCita.EN_CONSULTA)
+            if (finaliza)
             {
                 cita.Estado = EstadoCita.ATENDIDA;
             }
             citas.AgregarConsulta(consulta);
             await uow.GuardarAsync(ct);
             consulta.Veterinario = cita.Veterinario;
+            if (finaliza) await NotificarCitaFinalizadaAsync(cita, ct);
             return mapeador.Consulta(consulta);
+        }
+    }
+
+    private async Task NotificarCitaFinalizadaAsync(Cita cita, CancellationToken ct)
+    {
+        try
+        {
+            await _notificador.EnviarAsync(
+                cita.Mascota.DuenoId,
+                "Cita finalizada",
+                $"La cita de {cita.Mascota.Nombre} con {cita.Veterinario.Nombre} ({cita.Servicio.Nombre}) del {cita.Fecha:yyyy-MM-dd} a las {cita.Hora:HH:mm} ha finalizado. Ya puedes ver el diagnóstico y tratamiento en la app.",
+                "CITA",
+                ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogError(ex, "No se pudo notificar al dueño {DuenoId} que la cita {CitaId} finalizó", cita.Mascota.DuenoId, cita.Id);
         }
     }
 

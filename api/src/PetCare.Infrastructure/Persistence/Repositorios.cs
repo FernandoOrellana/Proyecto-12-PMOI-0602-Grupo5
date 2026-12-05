@@ -13,6 +13,12 @@ public class UsuarioRepositorio(PetCareDbContext db) : IUsuarioRepositorio
     public Task<Usuario?> BuscarPorIdAsync(int id, CancellationToken ct) =>
         db.Usuarios.Include(u => u.Rol).FirstOrDefaultAsync(u => u.Id == id, ct);
 
+    public async Task<IReadOnlyList<Usuario>> PorRolAsync(string rol, CancellationToken ct) =>
+        await db.Usuarios.Include(u => u.Rol)
+            .Where(u => u.Rol.Nombre == rol && u.Activo)
+            .OrderBy(u => u.Nombre)
+            .ToListAsync(ct);
+
     public Task<int> IdRolAsync(string nombre, CancellationToken ct) =>
         db.Roles.Where(r => r.Nombre == nombre).Select(r => r.Id).SingleAsync(ct);
 

@@ -7,6 +7,7 @@ public interface IUsuarioRepositorio
 {
     Task<Usuario?> BuscarPorEmailAsync(string email, CancellationToken ct);
     Task<Usuario?> BuscarPorIdAsync(int id, CancellationToken ct);
+    Task<IReadOnlyList<Usuario>> PorRolAsync(string rol, CancellationToken ct);
     Task<int> IdRolAsync(string nombre, CancellationToken ct);
     void Agregar(Usuario usuario);
 }

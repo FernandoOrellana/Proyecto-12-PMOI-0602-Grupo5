@@ -19,6 +19,12 @@ public class CitasServiceTests
     private readonly Mock<IUnitOfWork> _uow = new();
     private readonly DateTime _ahora = new(2030, 1, 1, 8, 0, 0);
 
+    public CitasServiceTests()
+    {
+        _notificaciones.Setup(n => n.TokensDeUsuarioAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<string>());
+    }
+
     private CitasService Crear() => new(_citas.Object, _mascotas.Object, _catalogo.Object,
         _veterinarios.Object, _notificaciones.Object, _push.Object, _uow.Object,
         Mocks.Reloj(_ahora).Object, Mocks.Mapeador(), NullLogger<CitasService>.Instance);
@@ -134,6 +140,47 @@ public class CitasServiceTests
     }
 
     [Fact]
+    public async Task RegistrarConsulta_NotificaAlDuenoDeLaMascota()
+    {
+        var mascota = Datos.Mascota(1, 5);
+        var vet = Datos.Usuario(3, Roles.Veterinario);
+        var cita = new Cita
+        {
+            Id = 7,
+            MascotaId = 1,
+            Mascota = mascota,
+            Servicio = Datos.Servicio(),
+            Veterinario = vet,
+            VeterinarioId = 3,
+            Fecha = new DateOnly(2030, 1, 1),
+            Hora = new TimeOnly(9, 0),
+            Estado = EstadoCita.CONFIRMADA,
+        };
+        _citas.Setup(c => c.PorIdAsync(7, It.IsAny<CancellationToken>())).ReturnsAsync(cita);
+        _notificaciones.Setup(n => n.TokensDeUsuarioAsync(5, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(["fcm-dueno"]);
+        _push.Setup(p => p.EnviarAsync(
+                It.IsAny<IReadOnlyList<string>>(),
+                It.IsAny<string>(),
+                It.IsAny<string>(),
+                It.IsAny<IReadOnlyDictionary<string, string>>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ResultadoPush(1, []));
+
+        await Crear().RegistrarConsultaAsync(new Actor(3, Roles.Veterinario), 7,
+            new ConsultaRequest("Sano", null, null, null), default);
+
+        _notificaciones.Verify(n => n.Agregar(It.Is<Notificacion>(x =>
+            x.UsuarioId == 5 && x.Titulo == "Cita finalizada")), Times.Once);
+        _push.Verify(p => p.EnviarAsync(
+            It.Is<IReadOnlyList<string>>(t => t.Contains("fcm-dueno")),
+            "Cita finalizada",
+            It.IsAny<string>(),
+            It.IsAny<IReadOnlyDictionary<string, string>>(),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
     public async Task ActualizarObservaciones_ActualizaConsultaExistente()
     {
         var cita = new Cita { Id = 7, MascotaId = 1, Fecha = new DateOnly(2030, 1, 1), Mascota = Datos.Mascota(1, 5), Servicio = Datos.Servicio(), Veterinario = Datos.Usuario(3, Roles.Veterinario), VeterinarioId = 3, Estado = EstadoCita.ATENDIDA };
@@ -163,7 +210,43 @@ public class CitasServiceTests
         Assert.Equal("Observacion inicial", res.Observaciones);
         Assert.Equal(EstadoCita.ATENDIDA, cita.Estado);
         _citas.Verify(c => c.AgregarConsulta(It.Is<Consulta>(con => con.Observaciones == "Observacion inicial" && con.CitaId == 8)), Times.Once);
-        _uow.Verify(u => u.GuardarAsync(It.IsAny<CancellationToken>()), Times.Once);
+        _uow.Verify(u => u.GuardarAsync(It.IsAny<CancellationToken>()), Times.Exactly(2));
+    }
+
+    [Fact]
+    public async Task ActualizarObservaciones_CuandoFinaliza_NotificaAlDueno()
+    {
+        var mascota = Datos.Mascota(1, 5);
+        var vet = Datos.Usuario(3, Roles.Veterinario);
+        var cita = new Cita
+        {
+            Id = 8,
+            MascotaId = 1,
+            Mascota = mascota,
+            Servicio = Datos.Servicio(),
+            Veterinario = vet,
+            VeterinarioId = 3,
+            Fecha = new DateOnly(2030, 1, 1),
+            Hora = new TimeOnly(9, 0),
+            Estado = EstadoCita.PENDIENTE,
+        };
+        _citas.Setup(c => c.PorIdAsync(8, It.IsAny<CancellationToken>())).ReturnsAsync(cita);
+        _citas.Setup(c => c.ConsultaPorCitaAsync(8, It.IsAny<CancellationToken>())).ReturnsAsync((Consulta?)null);
+        _veterinarios.Setup(v => v.PorIdAsync(3, It.IsAny<CancellationToken>())).ReturnsAsync(vet);
+        _notificaciones.Setup(n => n.TokensDeUsuarioAsync(5, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(["fcm-dueno"]);
+        _push.Setup(p => p.EnviarAsync(
+                It.IsAny<IReadOnlyList<string>>(),
+                It.IsAny<string>(),
+                It.IsAny<string>(),
+                It.IsAny<IReadOnlyDictionary<string, string>>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ResultadoPush(1, []));
+
+        await Crear().ActualizarObservacionesAsync(new Actor(3, Roles.Veterinario), 8, "Observacion", default);
+
+        _notificaciones.Verify(n => n.Agregar(It.Is<Notificacion>(x =>
+            x.UsuarioId == 5 && x.Titulo == "Cita finalizada")), Times.Once);
     }
 
     [Fact]

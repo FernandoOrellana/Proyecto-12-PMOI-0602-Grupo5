@@ -1360,9 +1360,10 @@ Archivo: api/src/PetCare.Application/Servicios/RecordatoriosService.cs
   - Al final guarda los cambios de las entidades.
 
   Importante: ademas de RecordatoriosService, CitasService.AgendarAsync
-  notifica al veterinario asignado cuando el dueno crea una cita. Los pedidos
-  todavia no generan push automatico; si se quisiera, habria que llamar a
-  Notificador desde TiendaService.
+  notifica al veterinario asignado cuando el dueno crea una cita.
+  TiendaService notifica a todos los administradores cuando un cliente crea un
+  pedido y al dueno cuando el pedido pasa a LISTO_PARA_RECOGER. CitasService
+  notifica al dueno cuando la cita queda ATENDIDA.
 
 5.11 RecordatoriosHostedService.cs: programador diario
 --------------------------------------------------------------------------------
@@ -1519,7 +1520,14 @@ Paso 6. Ocurre el evento
     llama a POST /api/notificaciones/prueba.
   - Tambien ocurre cuando un dueno agenda una cita: CitasService.AgendarAsync
     guarda la cita y notifica al veterinario asignado con tipo CITA.
-  - Se identifican las vacunas/citas, el veterinario o la prueba.
+  - Cuando un cliente crea un pedido, TiendaService.CrearPedidoAsync notifica
+    a todos los administradores activos con tipo PEDIDO.
+  - Cuando un administrador cambia el pedido a LISTO_PARA_RECOGER,
+    TiendaService.CambiarEstadoAsync notifica al dueno con tipo PEDIDO.
+  - Cuando el veterinario registra la consulta y la cita pasa a ATENDIDA,
+    CitasService.RegistrarConsultaAsync notifica al dueno con tipo CITA.
+  - Se identifican las vacunas/citas, el pedido, el veterinario, el dueno o la
+    prueba.
 
 Paso 7. La API guarda el historial
   - Notificador.EnviarAsync crea una fila en notificaciones con usuario,
@@ -1845,6 +1853,7 @@ Por eso el codigo revisa dos extras distintos:
     api/src/PetCare.Application/Servicios/Notificador.cs
     api/src/PetCare.Application/Servicios/NotificacionesService.cs
     api/src/PetCare.Application/Servicios/RecordatoriosService.cs
+    api/src/PetCare.Application/Servicios/TiendaService.cs
     api/src/PetCare.Application/Abstracciones/Servicios.cs
     api/src/PetCare.Application/DependencyInjection.cs
     api/src/PetCare.Infrastructure/Services/PushFcm.cs
@@ -1891,6 +1900,13 @@ Por eso el codigo revisa dos extras distintos:
   9. Al crear una cita, CitasService.AgendarAsync notifica al veterinario
      asignado con tipo CITA. Si el veterinario no tiene token registrado, la
      notificacion igual queda en su historial dentro de la app.
+
+  10. Al crear un pedido, TiendaService notifica a todos los administradores
+      activos con tipo PEDIDO. Al pasar el pedido a LISTO_PARA_RECOGER, el
+      dueno recibe la notificacion para recoger y pagar.
+
+  11. Al registrar la consulta de una cita, CitasService notifica al dueno de
+      la mascota que la cita finalizo, con tipo CITA.
 
 ================================================================================
  FIN DEL DOCUMENTO
