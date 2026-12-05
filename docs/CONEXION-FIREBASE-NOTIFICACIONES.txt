@@ -1,0 +1,1897 @@
+================================================================================
+ PETCARE HN - CONEXION CON FIREBASE Y LLEGADA DE NOTIFICACIONES AL MOVIL
+================================================================================
+ Proyecto : Proyecto-12-PMOI-0602-Grupo5
+ Fecha    : 04/12/2026
+ Alcance  : App Android (Kotlin/Compose) + API .NET + Firebase Cloud Messaging
+ Nota     : En la solicitud se escribio "cotificacion/cotizacion"; por el
+            contexto del proyecto se interpreta como "notificacion".
+================================================================================
+
+
+1. IDEA GENERAL
+================================================================================
+
+En este proyecto Firebase NO se usa como base de datos. No hay Firestore ni
+Realtime Database. Firebase se usa solamente como servicio de mensajeria:
+Firebase Cloud Messaging (FCM).
+
+La cadena tiene tres participantes:
+
+  A) La app Android.
+     - Se registra en Firebase con el archivo google-services.json.
+     - Obtiene un "token FCM" propio de esa instalacion/dispositivo.
+     - Envia ese token a la API para que la API sepa a donde mandar el push.
+
+  B) La API .NET.
+     - Guarda en MySQL el token del dispositivo, asociado al usuario.
+     - Cuando ocurre un evento, guarda la notificacion en MySQL y usa el
+       Firebase Admin SDK para pedirle a Firebase que envie el push.
+     - Para autenticarse contra Firebase usa una cuenta de servicio privada
+       (firebase-service-account.json).
+
+  C) Firebase Cloud Messaging.
+     - Recibe el mensaje de la API.
+     - Lo entrega al dispositivo cuyo token coincide.
+     - Android lo muestra en la barra de notificaciones.
+
+Resumen en una linea:
+
+  La app le da su token a la API -> la API guarda el token -> ocurre un evento
+  -> la API guarda la notificacion y manda el push a Firebase -> Firebase lo
+  entrega al telefono -> Android lo muestra.
+
+Hay dos "conexiones" distintas que no deben confundirse:
+
+  1) App -> Firebase:
+     La hace el SDK de Firebase dentro de la app. Solo necesita
+     google-services.json. Sirve para obtener el token y recibir mensajes.
+
+  2) API -> Firebase:
+     La hace el Firebase Admin SDK en el servidor. Solo funciona con la cuenta
+     de servicio privada. Sirve para enviar mensajes a los tokens.
+
+El historial de notificaciones NO vive en Firebase: vive en la tabla MySQL
+"notificaciones" y la app lo consulta por REST.
+
+
+2. ARQUITECTURA Y FLUJO VISUAL
+================================================================================
+
+  +-----------------------------+
+  |  App Android                |
+  |                             |
+  |  google-services.json       |
+  |        |                    |
+  |        v                    |
+  |  Firebase SDK (cliente)     |
+  |        |                    |
+  |        | obtiene token FCM  |
+  |        v                    |
+  |  PushRegistrar -------------+----> POST /api/usuarios/me/dispositivos
+  |                             |      (con Authorization: Bearer <JWT>)
+  |  FcmService <---------------+<---- push de Firebase
+  |        |                    |
+  |        v                    |
+  |  PushNotifications.show()   |
+  +-----------------------------+
+
+  +-----------------------------+        +----------------------+
+  |  API .NET                   |        |  MySQL               |
+  |                             |        |                      |
+  |  UsuariosController         |        |  dispositivos        |
+  |        |                    |<------>|  notificaciones      |
+  |        v                    |        |                      |
+  |  NotificacionesService      |        +----------------------+
+  |        |                    |
+  |        v                    |
+  |  Notificador                |
+  |        |                    |
+  |        v                    |
+  |  PushFcm (Firebase Admin) --+----> Firebase Cloud Messaging
+  |                             |             |
+  +-----------------------------+             | push
+                                              v
+                                        Telefono del usuario
+
+
+3. CREDENCIALES DE FIREBASE
+================================================================================
+
+3.1 Archivo del cliente: mobile/google-services.json
+--------------------------------------------------------------------------------
+
+Ruta:
+  mobile/google-services.json
+
+Contenido importante (resumido):
+
+  {
+    "project_info": {
+      "project_number": "185494539695",
+      "project_id": "petcarehn",
+      ...
+    },
+    "client": [
+      {
+        "client_info": {
+          "mobilesdk_app_id": "1:185494539695:android:...",
+          "android_client_info": {
+            "package_name": "com.uth.proyectofinal"
+          }
+        },
+        ...
+      }
+    ]
+  }
+
+Que significa cada parte:
+
+  - project_id / project_number:
+    Identifican el proyecto de Firebase "petcarehn".
+
+  - mobilesdk_app_id:
+    Identifica la app Android registrada dentro de ese proyecto.
+
+  - package_name:
+    Debe ser EXACTAMENTE el applicationId de la app. En
+    mobile/build.gradle.kts el applicationId es "com.uth.proyectofinal".
+    Si no coincide, Firebase no genera token para esa app.
+
+  - api_key:
+    Es una clave publica de cliente. No es un secreto de servidor, pero debe
+    restringirse en Google Cloud Console a la app Android y a las APIs de
+    Firebase.
+
+Este archivo lo lee el plugin de Gradle "com.google.gms.google-services"
+durante la compilacion. El plugin genera recursos internos que inicializan
+Firebase automaticamente. Por eso el codigo Kotlin no llama a
+FirebaseApp.initializeApp() manualmente en la app.
+
+3.2 Archivo del servidor: firebase-service-account.json
+--------------------------------------------------------------------------------
+
+Ruta esperada por defecto:
+  api/src/PetCare.Api/firebase-service-account.json
+
+Configuracion:
+  api/src/PetCare.Api/appsettings.json
+    "Firebase": {
+      "ServiceAccountPath": "firebase-service-account.json"
+    }
+
+  .env.example
+    Firebase__ServiceAccountPath=firebase-service-account.json
+
+Este archivo es la credencial PRIVADA del servidor. Se descarga desde:
+
+  Firebase Console -> Configuracion del proyecto -> Cuentas de servicio
+  -> Generar nueva clave privada
+
+Con ese JSON, el Firebase Admin SDK puede autenticarse como la cuenta de
+servicio y enviar mensajes. Nunca debe subirse al repositorio ni incluirse en
+el APK. En .gitignore ya estan ignorados:
+
+  **/firebase-service-account.json
+  **/*-firebase-adminsdk-*.json
+
+Si el archivo no existe o la ruta esta mal, la API no envia push: solo guarda
+la notificacion en MySQL y escribe "[push-dev]" en consola.
+
+3.3 Requisito de Firebase Console
+--------------------------------------------------------------------------------
+
+  - El proyecto debe tener habilitada la API de Firebase Cloud Messaging.
+  - La app Android registrada debe tener el package com.uth.proyectofinal.
+  - El archivo google-services.json del cliente y la cuenta de servicio del
+    servidor deben pertenecer al MISMO proyecto de Firebase. Si son proyectos
+    distintos, FCM responde con SenderIdMismatch y el push no llega.
+
+
+4. LADO ANDROID: CADA PARTE DEL CODIGO
+================================================================================
+
+4.1 Gradle: dependencias y plugin
+--------------------------------------------------------------------------------
+
+Archivo: build.gradle.kts (raiz)
+
+  plugins {
+      alias(libs.plugins.android.application) apply false
+      alias(libs.plugins.kotlin.compose) apply false
+      alias(libs.plugins.google.services) apply false
+  }
+
+  "apply false" declara el plugin pero no lo aplica a la raiz. Luego cada
+  modulo decide si lo usa.
+
+Archivo: gradle/libs.versions.toml
+
+  [versions]
+  firebaseBom = "35.2.0"
+  googleServices = "4.6.0"
+
+  [libraries]
+  firebase-bom = { group = "com.google.firebase", name = "firebase-bom",
+                   version.ref = "firebaseBom" }
+  firebase-messaging = { group = "com.google.firebase",
+                         name = "firebase-messaging" }
+
+  [plugins]
+  google-services = { id = "com.google.gms.google-services",
+                      version.ref = "googleServices" }
+
+  El BOM (Bill of Materials) fija versiones compatibles entre los componentes
+  de Firebase. Por eso firebase-messaging no lleva version propia.
+
+Archivo: mobile/build.gradle.kts
+
+  plugins {
+      alias(libs.plugins.android.application)
+      alias(libs.plugins.kotlin.compose)
+  }
+
+  if (file("google-services.json").exists()) {
+      apply(plugin = "com.google.gms.google-services")
+  }
+
+  android {
+      defaultConfig {
+          applicationId = "com.uth.proyectofinal"
+          ...
+      }
+  }
+
+  dependencies {
+      ...
+      implementation(platform(libs.firebase.bom))
+      implementation(libs.firebase.messaging)
+  }
+
+  Explicacion:
+  - Si google-services.json existe, se aplica el plugin que lo procesa.
+  - firebase-messaging aporta las clases FirebaseMessaging y
+    FirebaseMessagingService.
+  - El plugin y el archivo JSON son los que "conectan" la app con el proyecto
+    Firebase durante la compilacion.
+
+4.2 AndroidManifest.xml: permisos, servicio y canal por defecto
+--------------------------------------------------------------------------------
+
+Archivo: mobile/src/main/AndroidManifest.xml
+
+  <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+  <application ...>
+      <activity
+          android:name=".MainActivity"
+          android:exported="true"
+          android:launchMode="singleTop"
+          ... />
+
+      <meta-data
+          android:name="com.google.firebase.messaging.default_notification_channel_id"
+          android:value="petcare_recordatorios" />
+      <meta-data
+          android:name="com.google.firebase.messaging.default_notification_icon"
+          android:resource="@drawable/ic_notificacion" />
+      <meta-data
+          android:name="com.google.firebase.messaging.default_notification_color"
+          android:resource="@color/notificacion" />
+
+      <service
+          android:name=".push.FcmService"
+          android:exported="false">
+          <intent-filter>
+              <action android:name="com.google.firebase.MESSAGING_EVENT" />
+          </intent-filter>
+      </service>
+  </application>
+
+  Explicacion:
+  - INTERNET: necesario para hablar con la API y con Firebase.
+  - POST_NOTIFICATIONS: permiso en tiempo de ejecucion desde Android 13
+    (API 33). Sin el, la notificacion no se muestra aunque llegue.
+  - El servicio FcmService con el intent-filter MESSAGING_EVENT es el punto
+    donde Android entrega los mensajes de Firebase a la app.
+  - Los meta-data indican el canal, icono y color por defecto cuando el
+    sistema muestra la notificacion (por ejemplo, con la app en segundo plano).
+  - launchMode="singleTop": si la app ya esta abierta y el usuario toca la
+    notificacion, no se crea otra MainActivity; se llama onNewIntent().
+
+4.3 PetCareApp.kt: creacion del canal al arrancar
+--------------------------------------------------------------------------------
+
+Archivo: mobile/src/main/java/com/uth/proyectofinal/PetCareApp.kt
+
+  class PetCareApp : Application() {
+      lateinit var container: AppContainer
+          private set
+
+      override fun onCreate() {
+          super.onCreate()
+          container = AppContainer(this)
+          PushNotifications.createChannel(this)
+      }
+  }
+
+  Explicacion:
+  - Es la clase Application declarada en el manifest (android:name=".PetCareApp").
+  - Se ejecuta antes que cualquier Activity.
+  - Crea el contenedor de dependencias y el canal de notificaciones.
+  - Crear el canal temprano evita que Android 8+ descarte la notificacion por
+    no encontrar el canal.
+
+4.4 PushNotifications.kt: canal y construccion de la notificacion
+--------------------------------------------------------------------------------
+
+Archivo: mobile/src/main/java/com/uth/proyectofinal/push/PushNotifications.kt
+
+  object PushNotifications {
+      const val CHANNEL_ID = "petcare_recordatorios"
+      const val EXTRA_ABRIR = "abrir"
+      const val EXTRA_TIPO = "tipo"
+      const val ABRIR_NOTIFICACIONES = "notificaciones"
+
+      fun createChannel(context: Context) {
+          if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+          val channel = NotificationChannel(
+              CHANNEL_ID,
+              "Recordatorios",
+              NotificationManager.IMPORTANCE_HIGH
+          ).apply {
+              description = "Vacunas, desparasitaciones y citas de tus mascotas"
+              enableVibration(true)
+          }
+          context.getSystemService(NotificationManager::class.java)
+              .createNotificationChannel(channel)
+      }
+
+      fun show(context: Context, title: String, body: String) {
+          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+              ContextCompat.checkSelfPermission(
+                  context,
+                  Manifest.permission.POST_NOTIFICATIONS
+              ) != PackageManager.PERMISSION_GRANTED
+          ) {
+              return
+          }
+
+          val abrir = Intent(context, MainActivity::class.java).apply {
+              flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                      Intent.FLAG_ACTIVITY_SINGLE_TOP
+              putExtra(EXTRA_ABRIR, ABRIR_NOTIFICACIONES)
+          }
+          val pending = PendingIntent.getActivity(
+              context,
+              0,
+              abrir,
+              PendingIntent.FLAG_IMMUTABLE or
+              PendingIntent.FLAG_UPDATE_CURRENT
+          )
+
+          val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+              .setSmallIcon(R.drawable.ic_notificacion)
+              .setColor(ContextCompat.getColor(context, R.color.notificacion))
+              .setContentTitle(title)
+              .setContentText(body)
+              .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+              .setPriority(NotificationCompat.PRIORITY_HIGH)
+              .setCategory(NotificationCompat.CATEGORY_REMINDER)
+              .setAutoCancel(true)
+              .setContentIntent(pending)
+              .build()
+
+          NotificationManagerCompat.from(context)
+              .notify(System.currentTimeMillis().toInt(), notification)
+      }
+  }
+
+  Explicacion:
+  - CHANNEL_ID = "petcare_recordatorios". Debe coincidir EXACTAMENTE con:
+      * el canal creado aqui,
+      * el meta-data del AndroidManifest,
+      * la constante Canal de PushFcm.cs en la API.
+    Si no coincide, en Android 8+ la notificacion puede no mostrarse o caer en
+    un canal equivocado.
+  - IMPORTANCE_HIGH hace que sea visible y con sonido/vibracion.
+  - show() verifica el permiso antes de construir la notificacion.
+  - El PendingIntent abre MainActivity y le agrega el extra
+    "abrir" = "notificaciones". Ese extra es el que luego usa la navegacion.
+  - setAutoCancel(true): la notificacion desaparece al tocarla.
+  - El id es System.currentTimeMillis(): cada notificacion nueva usa un id
+    distinto y no reemplaza a la anterior.
+
+4.5 MainActivity.kt: permiso de Android 13 y apertura desde la notificacion
+--------------------------------------------------------------------------------
+
+Archivo: mobile/src/main/java/com/uth/proyectofinal/MainActivity.kt
+
+  class MainActivity : ComponentActivity() {
+      override fun onCreate(savedInstanceState: Bundle?) {
+          super.onCreate(savedInstanceState)
+          enableEdgeToEdge()
+          revisarApertura(intent)
+          setContent {
+              PetCareTheme {
+                  NotificationPermission()
+                  AppNavHost((application as PetCareApp).container)
+              }
+          }
+      }
+
+      override fun onNewIntent(intent: Intent) {
+          super.onNewIntent(intent)
+          revisarApertura(intent)
+      }
+
+      private fun revisarApertura(intent: Intent?) {
+          val desdeApp = intent?.getStringExtra(PushNotifications.EXTRA_ABRIR)
+              == PushNotifications.ABRIR_NOTIFICACIONES
+          val desdeFirebase = intent?.hasExtra(PushNotifications.EXTRA_TIPO) == true
+
+          if (desdeApp || desdeFirebase) {
+              intent?.removeExtra(PushNotifications.EXTRA_ABRIR)
+              intent?.removeExtra(PushNotifications.EXTRA_TIPO)
+              PushEvents.solicitarAbrir()
+          }
+      }
+  }
+
+  @Composable
+  private fun NotificationPermission() {
+      val context = LocalContext.current
+      val launcher = rememberLauncherForActivityResult(
+          ActivityResultContracts.RequestPermission()
+      ) { }
+      LaunchedEffect(Unit) {
+          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+              ContextCompat.checkSelfPermission(
+                  context,
+                  Manifest.permission.POST_NOTIFICATIONS
+              ) != PackageManager.PERMISSION_GRANTED
+          ) {
+              launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+          }
+      }
+  }
+
+  Explicacion:
+  - NotificationPermission() pide el permiso POST_NOTIFICATIONS al usuario en
+    Android 13 o superior. Si el usuario lo niega, PushNotifications.show()
+    no muestra nada.
+  - revisarApertura() se ejecuta en dos momentos:
+      * onCreate(): cuando la app estaba cerrada y se abre desde la
+        notificacion.
+      * onNewIntent(): cuando la app ya estaba abierta y se toca la
+        notificacion (por launchMode singleTop).
+  - Si viene el extra "abrir" (notificacion creada por la propia app) o el
+    extra "tipo" (dato enviado por FCM), avisa a PushEvents.
+  - Despues elimina los extras para que no se reaccione dos veces.
+
+4.6 PushEvents.kt y AppNavHost.kt: navegacion al tocar la notificacion
+--------------------------------------------------------------------------------
+
+Archivo: mobile/src/main/java/com/uth/proyectofinal/push/PushEvents.kt
+
+  object PushEvents {
+      private val abrirNotificaciones = MutableStateFlow(false)
+      val pendiente: StateFlow<Boolean> = abrirNotificaciones.asStateFlow()
+
+      fun solicitarAbrir() {
+          abrirNotificaciones.value = true
+      }
+
+      fun consumir() {
+          abrirNotificaciones.value = false
+      }
+  }
+
+  Explicacion:
+  - Es un puente entre MainActivity (Android) y la navegacion Compose.
+  - "pendiente" queda en true hasta que la pantalla de navegacion lo consume.
+
+Archivo: mobile/src/main/java/com/uth/proyectofinal/ui/navigation/AppNavHost.kt
+
+  val abrirNotificaciones by PushEvents.pendiente.collectAsStateWithLifecycle()
+  LaunchedEffect(abrirNotificaciones, route) {
+      val sesionLista = route != null &&
+          route != Routes.SPLASH &&
+          route != Routes.LOGIN &&
+          rol != null
+
+      if (abrirNotificaciones && sesionLista) {
+          PushEvents.consumir()
+          if (route != Routes.NOTIFICACIONES) {
+              nav.navigate(Routes.NOTIFICACIONES) { launchSingleTop = true }
+          }
+      }
+  }
+
+  Explicacion:
+  - Cuando llega el evento y ya hay sesion iniciada, navega a la pantalla
+    Routes.NOTIFICACIONES.
+  - Si la app esta en splash o login, espera a que termine el arranque.
+  - Si ya esta en la pantalla de notificaciones, no navega de nuevo.
+
+4.7 PushRegistrar.kt: obtener el token FCM y enviarlo a la API
+--------------------------------------------------------------------------------
+
+Archivo: mobile/src/main/java/com/uth/proyectofinal/push/PushRegistrar.kt
+
+  class PushRegistrar(
+      private val notificaciones: NotificacionRepository,
+      private val tokens: TokenStore,
+  ) {
+      private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+      fun sync() {
+          if (tokens.accessToken == null) return
+          runCatching {
+              FirebaseMessaging.getInstance().token
+                  .addOnSuccessListener { send(it) }
+          }
+      }
+
+      fun send(fcmToken: String) {
+          if (tokens.accessToken == null) return
+          scope.launch {
+              notificaciones.registrarDispositivo(fcmToken)
+          }
+      }
+  }
+
+  Explicacion:
+  - sync() solo hace algo si hay un accessToken (usuario logueado). Si no hay
+    sesion, no intenta registrar el token.
+  - FirebaseMessaging.getInstance().token es una tarea asincrona del SDK.
+    Cuando Firebase responde con el token, se llama a send(token).
+  - send() vuelve a verificar la sesion y lanza una corrutina de IO para
+    llamar a la API.
+  - Si la tarea de Firebase falla (por ejemplo, emulador sin Google Play
+    Services), el runCatching evita que la app se caiga, pero no se registra
+    el token. Se reintenta en el proximo sync() (login o arranque con sesion).
+  - No se guarda el token localmente en la app: se envia a la API. El token
+    se puede volver a pedir a Firebase en cualquier momento.
+
+4.8 FcmService.kt: nuevo token y recepcion del mensaje
+--------------------------------------------------------------------------------
+
+Archivo: mobile/src/main/java/com/uth/proyectofinal/push/FcmService.kt
+
+  class FcmService : FirebaseMessagingService() {
+
+      override fun onNewToken(token: String) {
+          (application as PetCareApp).container.push.send(token)
+      }
+
+      override fun onMessageReceived(message: RemoteMessage) {
+          val title = message.notification?.title
+              ?: message.data["titulo"]
+              ?: "PetCare HN"
+          val body = message.notification?.body
+              ?: message.data["mensaje"].orEmpty()
+          PushNotifications.show(this, title, body)
+      }
+  }
+
+  Explicacion:
+  - onNewToken(): Firebase puede rotar el token (reinstalacion, restauracion,
+    limpieza de datos, etc.). Cuando eso pasa, la app envia el token nuevo a
+    la API para reemplazar el viejo.
+  - onMessageReceived(): se ejecuta cuando llega un mensaje y la app esta en
+    primer plano. Arma titulo y cuerpo desde message.notification o, si no
+    existen, desde los datos "titulo" y "mensaje". Luego muestra la
+    notificacion con PushNotifications.show().
+  - Si la app esta en segundo plano o cerrada, Android muestra la notificacion
+    del sistema usando el bloque "notification" que envia la API y los
+    meta-data del manifest. En ese caso onMessageReceived() no se ejecuta.
+
+4.9 AppContainer.kt: cableado de dependencias
+--------------------------------------------------------------------------------
+
+Archivo: mobile/src/main/java/com/uth/proyectofinal/AppContainer.kt
+
+  class AppContainer(context: Context) {
+      val tokens = TokenStore(context)
+      ...
+      private val api = ApiClient(
+          BuildConfig.API_BASE_URL,
+          tokens
+      ) { SessionEvents.emitLogout() }.service
+
+      ...
+      val notificaciones = NotificacionRepository(api)
+      ...
+      val push = PushRegistrar(notificaciones, tokens)
+  }
+
+  Explicacion:
+  - TokenStore guarda la sesion (accessToken, refreshToken, usuario).
+  - ApiClient construye Retrofit con la URL base y el AuthInterceptor.
+  - NotificacionRepository usa ApiService para llamar a la API.
+  - PushRegistrar recibe el repositorio y el almacen de tokens.
+  - Todo se crea una sola vez por proceso de app.
+
+4.10 Cuando se ejecuta el registro del token
+--------------------------------------------------------------------------------
+
+Archivo: mobile/src/main/java/com/uth/proyectofinal/ui/auth/SplashScreen.kt
+
+  LaunchedEffect(Unit) {
+      val user = auth.user
+      if (auth.hasSession && user != null) {
+          push.sync()
+          onReady(Routes.homeFor(user.rol))
+      } else {
+          onReady(Routes.LOGIN)
+      }
+  }
+
+  Explicacion:
+  - Si el usuario ya tenia sesion guardada, al abrir la app se sincroniza el
+    token FCM antes de entrar a la pantalla principal.
+
+Archivo: mobile/src/main/java/com/uth/proyectofinal/ui/auth/LoginScreen.kt
+
+  when (val result = auth.login(state.email.trim(), state.password)) {
+      is ApiResult.Success -> {
+          push.sync()
+          _ui.update { it.copy(loading = false, rol = result.data.rol) }
+      }
+      ...
+  }
+
+  Explicacion:
+  - Despues de un login exitoso se sincroniza el token.
+  - El orden importa: AuthRepository.login() guarda primero los tokens JWT y
+    el usuario; luego LoginScreen llama a push.sync(). Si se llamara antes,
+    PushRegistrar veria accessToken == null y no registraria nada.
+
+Archivo: mobile/src/main/java/com/uth/proyectofinal/data/repository/AuthRepository.kt
+
+  suspend fun login(email: String, password: String): ApiResult<Usuario> {
+      val result = apiCall { api.login(LoginRequest(email, password)) }
+      if (result is ApiResult.Success) {
+          tokens.saveTokens(result.data.accessToken, result.data.refreshToken)
+          tokens.saveUser(result.data.usuario, publicar = false)
+      }
+      return result.map { it.usuario }
+  }
+
+  Explicacion:
+  - El accessToken es el JWT que autoriza POST /api/usuarios/me/dispositivos.
+  - Sin ese JWT, la API responde 401 y el token FCM no se guarda.
+
+4.11 Llamada HTTP a la API: repositorio, servicio, interceptor y token
+--------------------------------------------------------------------------------
+
+Archivo: mobile/src/main/java/com/uth/proyectofinal/data/repository/NotificacionRepository.kt
+
+  class NotificacionRepository(private val api: ApiService) {
+
+      suspend fun list() = apiCall { api.notificaciones() }
+
+      suspend fun marcarLeida(id: Int) = apiCall { api.leerNotificacion(id) }
+
+      suspend fun probar() = apiCall { api.probarNotificacion() }
+
+      suspend fun registrarDispositivo(fcmToken: String) =
+          apiCall { api.registrarDispositivo(DeviceRequest(fcmToken)) }.map { }
+  }
+
+Archivo: mobile/src/main/java/com/uth/proyectofinal/data/remote/ApiService.kt
+
+  @POST("api/usuarios/me/dispositivos")
+  suspend fun registrarDispositivo(
+      @Body body: DeviceRequest
+  ): ApiResponse<MessageDto>
+
+  @GET("api/notificaciones")
+  suspend fun notificaciones(): ApiResponse<List<Notificacion>>
+
+  @POST("api/notificaciones/prueba")
+  suspend fun probarNotificacion(): ApiResponse<PruebaPushDto>
+
+  @PATCH("api/notificaciones/{id}/leer")
+  suspend fun leerNotificacion(
+      @Path("id") id: Int
+  ): ApiResponse<Notificacion>
+
+  Explicacion:
+  - registrarDispositivo envia { "fcmToken": "..." } a la API.
+  - list() trae el historial guardado en MySQL.
+  - probar() pide a la API que envie un push de prueba al usuario actual.
+  - leerNotificacion() marca una notificacion como leida.
+
+Archivo: mobile/src/main/java/com/uth/proyectofinal/data/remote/AuthInterceptor.kt
+
+  class AuthInterceptor(private val tokens: TokenStore) : Interceptor {
+      override fun intercept(chain: Interceptor.Chain): Response {
+          val request = chain.request()
+          val token = tokens.accessToken
+          if (token.isNullOrBlank() ||
+              request.header("Authorization") != null) {
+              return chain.proceed(request)
+          }
+          return chain.proceed(
+              request.newBuilder()
+                  .header("Authorization", "Bearer $token")
+                  .build()
+          )
+      }
+  }
+
+  Explicacion:
+  - Agrega automaticamente el JWT a todas las peticiones que no tengan ya
+    cabecera Authorization.
+  - La API usa [Authorize] en UsuariosController, por lo que sin esta cabecera
+    responde 401.
+
+Archivo: mobile/src/main/java/com/uth/proyectofinal/data/local/TokenStore.kt
+
+  - Guarda accessToken, refreshToken, id, nombre, email y rol en
+    EncryptedSharedPreferences.
+  - PushRegistrar consulta tokens.accessToken para saber si hay sesion.
+  - AuthInterceptor consulta el mismo accessToken para firmar las peticiones.
+
+4.12 Pantalla de historial de notificaciones
+--------------------------------------------------------------------------------
+
+Archivo: mobile/src/main/java/com/uth/proyectofinal/ui/perfil/NotificacionesScreen.kt
+
+  - NotificacionesViewModel carga el historial con repo.list().
+  - Muestra las notificaciones guardadas en MySQL.
+  - Al abrir o tocar una notificacion puede llamar a repo.marcarLeida(id).
+  - Esta pantalla es la que se abre cuando el usuario toca el push, gracias a
+    PushEvents + AppNavHost.
+
+  Importante: el push es solo el aviso. El contenido persistente esta en la
+  tabla "notificaciones" y se consulta por REST. Si el usuario borra el push
+  de la barra, la notificacion sigue en el historial de la app.
+
+
+5. LADO API .NET: CADA PARTE DEL CODIGO
+================================================================================
+
+5.1 Configuracion
+--------------------------------------------------------------------------------
+
+Archivo: api/src/PetCare.Api/appsettings.json
+
+  "Firebase": {
+    "ServiceAccountPath": "firebase-service-account.json"
+  },
+  "Recordatorios": {
+    "Habilitado": true,
+    "Hora": "08:00"
+  }
+
+Archivo: .env.example
+
+  Firebase__ServiceAccountPath=firebase-service-account.json
+  Recordatorios__Habilitado=true
+  Recordatorios__Hora=08:00
+
+  Explicacion:
+  - ASP.NET Core lee la configuracion de appsettings.json y de variables de
+    entorno. El doble guion bajo "__" representa ":" en la jerarquia.
+  - Si existe .env, sus valores tienen prioridad sobre appsettings.json.
+  - ServiceAccountPath puede ser absoluto o relativo. Si es relativo, PushFcm
+    lo resuelve contra ContentRootPath (la carpeta del proyecto PetCare.Api
+    cuando se ejecuta la API).
+
+5.2 Opciones.cs: clase que recibe la configuracion
+--------------------------------------------------------------------------------
+
+Archivo: api/src/PetCare.Infrastructure/Opciones.cs
+
+  public class FirebaseOpciones
+  {
+      public const string Seccion = "Firebase";
+      public string ServiceAccountPath { get; set; } = "";
+  }
+
+  public class RecordatoriosOpciones
+  {
+      public const string Seccion = "Recordatorios";
+      public bool Habilitado { get; set; } = true;
+      public string Hora { get; set; } = "08:00";
+  }
+
+  Explicacion:
+  - FirebaseOpciones representa la seccion "Firebase" del appsettings.
+  - RecordatoriosOpciones representa "Recordatorios".
+
+5.3 DependencyInjection.cs: registrar servicios
+--------------------------------------------------------------------------------
+
+Archivo: api/src/PetCare.Infrastructure/DependencyInjection.cs
+
+  services.Configure<FirebaseOpciones>(
+      config.GetSection(FirebaseOpciones.Seccion));
+  services.Configure<RecordatoriosOpciones>(
+      config.GetSection(RecordatoriosOpciones.Seccion));
+
+  ...
+  services.AddSingleton<IPushSender, PushFcm>();
+  ...
+  services.AddHostedService<RecordatoriosHostedService>();
+
+  Explicacion:
+  - Configure enlaza la configuracion con las clases de opciones.
+  - IPushSender se resuelve como PushFcm. Es Singleton porque el FirebaseApp
+    se inicializa una sola vez y se reutiliza.
+  - RecordatoriosHostedService queda corriendo en segundo plano dentro de la
+    API.
+
+5.4 IPushSender: abstraccion para no acoplar la logica a Firebase
+--------------------------------------------------------------------------------
+
+Archivo: api/src/PetCare.Application/Abstracciones/Servicios.cs
+
+  public record ResultadoPush(int Enviados, IReadOnlyList<string> Invalidos);
+
+  public interface IPushSender
+  {
+      Task<ResultadoPush> EnviarAsync(
+          IReadOnlyList<string> tokens,
+          string titulo,
+          string mensaje,
+          IReadOnlyDictionary<string, string> data,
+          CancellationToken ct);
+  }
+
+  Explicacion:
+  - La capa Application solo conoce IPushSender. No sabe que por debajo se usa
+    Firebase.
+  - ResultadoPush devuelve cuantos envios salieron bien y que tokens quedaron
+    invalidos.
+
+5.5 PushFcm.cs: el corazon de la conexion API -> Firebase
+--------------------------------------------------------------------------------
+
+Archivo: api/src/PetCare.Infrastructure/Services/PushFcm.cs
+
+  public class PushFcm(
+      IOptions<FirebaseOpciones> opciones,
+      IHostEnvironment entorno) : IPushSender
+  {
+      private const string Canal = "petcare_recordatorios";
+      private const string ColorMarca = "#1B7F5C";
+
+      private static readonly MessagingErrorCode[] CodigosInvalidos =
+      [
+          MessagingErrorCode.Unregistered,
+          MessagingErrorCode.InvalidArgument,
+          MessagingErrorCode.SenderIdMismatch,
+      ];
+
+      private readonly FirebaseOpciones _opciones = opciones.Value;
+
+      private string RutaCuentaServicio =>
+          Path.IsPathRooted(_opciones.ServiceAccountPath)
+              ? _opciones.ServiceAccountPath
+              : Path.Combine(entorno.ContentRootPath,
+                             _opciones.ServiceAccountPath);
+
+      public bool Activo =>
+          !string.IsNullOrWhiteSpace(_opciones.ServiceAccountPath) &&
+          File.Exists(RutaCuentaServicio);
+
+      public async Task<ResultadoPush> EnviarAsync(
+          IReadOnlyList<string> tokens,
+          string titulo,
+          string mensaje,
+          IReadOnlyDictionary<string, string> data,
+          CancellationToken ct)
+      {
+          if (tokens.Count == 0) return new ResultadoPush(0, []);
+
+          if (!Activo)
+          {
+              Console.WriteLine(
+                  $"[push-dev] {titulo}: {mensaje} ({tokens.Count} dispositivo(s))");
+              return new ResultadoPush(0, []);
+          }
+
+          if (FirebaseApp.DefaultInstance is null)
+          {
+              FirebaseApp.Create(new AppOptions
+              {
+                  Credential = GoogleCredential.FromFile(RutaCuentaServicio),
+              });
+          }
+
+          var respuesta = await FirebaseMessaging.DefaultInstance
+              .SendEachForMulticastAsync(new MulticastMessage
+              {
+                  Tokens = tokens.ToList(),
+                  Notification = new Notification
+                  {
+                      Title = titulo,
+                      Body = mensaje
+                  },
+                  Data = data,
+                  Android = new AndroidConfig
+                  {
+                      Priority = Priority.High,
+                      Notification = new AndroidNotification
+                      {
+                          ChannelId = Canal,
+                          Color = ColorMarca
+                      },
+                  },
+              }, ct);
+
+          var invalidos = new List<string>();
+          for (var i = 0; i < respuesta.Responses.Count; i++)
+          {
+              var codigo = respuesta.Responses[i].Exception?.MessagingErrorCode;
+              if (codigo is not null &&
+                  CodigosInvalidos.Contains(codigo.Value))
+              {
+                  invalidos.Add(tokens[i]);
+              }
+          }
+
+          return new ResultadoPush(respuesta.SuccessCount, invalidos);
+      }
+  }
+
+  Explicacion parte por parte:
+
+  a) Canal y color:
+     - Canal = "petcare_recordatorios" debe coincidir con Android.
+     - ColorMarca se usa para el color del icono en la notificacion.
+
+  b) CodigosInvalidos:
+     - Unregistered: el token ya no existe (app desinstalada, token rotado,
+       datos borrados).
+     - InvalidArgument: el token tiene formato invalido.
+     - SenderIdMismatch: el token pertenece a otro proyecto de Firebase.
+     Estos tokens se devuelven para que Notificador los elimine de MySQL.
+
+  c) RutaCuentaServicio:
+     - Si la ruta configurada es absoluta, se usa tal cual.
+     - Si es relativa, se combina con ContentRootPath, que es la carpeta base
+       de la API en ejecucion (normalmente api/src/PetCare.Api).
+
+  d) Activo:
+     - Solo es true si hay ruta configurada y el archivo existe.
+     - Si es false, la API entra en "modo desarrollo": escribe [push-dev] y
+       devuelve 0 enviados. No lanza excepcion.
+
+  e) Inicializacion de Firebase:
+     - FirebaseApp.DefaultInstance es la instancia global del SDK.
+     - Si es null, se crea con AppOptions y GoogleCredential.FromFile.
+     - Esta es la autenticacion real contra Firebase. Usa la cuenta de
+       servicio privada.
+     - Al ser PushFcm Singleton, normalmente se inicializa una sola vez por
+       proceso.
+
+  f) Envio:
+     - SendEachForMulticastAsync manda el mismo mensaje a varios tokens.
+     - Notification: titulo y cuerpo que el sistema puede mostrar.
+     - Data: diccionario de datos extra. Aqui se envia ["tipo"] = tipo.
+     - AndroidConfig.Priority = High: intenta entregar de inmediato.
+     - AndroidNotification.ChannelId = Canal: usa el canal
+       "petcare_recordatorios".
+     - Firebase devuelve un resultado por token.
+
+  g) Limpieza:
+     - Se recorre respuesta.Responses.
+     - Si un token fallo con uno de los codigos invalidos, se agrega a la
+       lista "invalidos".
+     - Notificador luego elimina esos tokens de la tabla dispositivos.
+
+  Nota: SendEachForMulticastAsync tiene un limite de 500 tokens por llamada.
+  En este proyecto el volumen es bajo; si creciera, habria que dividir la
+  lista en lotes.
+
+5.6 Notificador.cs: guardar historial, buscar tokens y enviar
+--------------------------------------------------------------------------------
+
+Archivo: api/src/PetCare.Application/Servicios/Notificador.cs
+
+  public record ResultadoNotificacion(int Dispositivos, int Enviados);
+
+  public class Notificador(
+      INotificacionRepositorio notificaciones,
+      IPushSender push,
+      IUnitOfWork uow,
+      IReloj reloj)
+  {
+      public async Task<ResultadoNotificacion> EnviarAsync(
+          int usuarioId,
+          string titulo,
+          string mensaje,
+          string tipo,
+          CancellationToken ct)
+      {
+          notificaciones.Agregar(new Notificacion
+          {
+              UsuarioId = usuarioId,
+              Titulo = titulo,
+              Mensaje = mensaje,
+              CreatedAt = reloj.Ahora,
+          });
+          await uow.GuardarAsync(ct);
+
+          var tokens = await notificaciones.TokensDeUsuarioAsync(usuarioId, ct);
+          if (tokens.Count == 0) return new ResultadoNotificacion(0, 0);
+
+          var data = new Dictionary<string, string> { ["tipo"] = tipo };
+          var resultado = await push.EnviarAsync(
+              tokens, titulo, mensaje, data, ct);
+
+          if (resultado is not null && resultado.Invalidos.Count > 0)
+          {
+              await notificaciones.EliminarDispositivosAsync(
+                  resultado.Invalidos, ct);
+              await uow.GuardarAsync(ct);
+          }
+
+          return new ResultadoNotificacion(
+              tokens.Count, resultado?.Enviados ?? 0);
+      }
+  }
+
+  Explicacion:
+  - Primero guarda la notificacion en MySQL. Esto garantiza que el historial
+    exista aunque Firebase falle o el telefono este apagado.
+  - Luego busca todos los tokens del usuario en la tabla dispositivos.
+  - Si no hay tokens, no llama a Firebase y devuelve 0/0.
+  - Construye data con "tipo" (VACUNA, CITA, PRUEBA, etc.). Ese dato viaja al
+    telefono y luego MainActivity lo detecta como extra "tipo".
+  - Envia a todos los dispositivos del usuario.
+  - Si hay tokens invalidos, los elimina de la base y guarda cambios.
+  - Devuelve cuantos dispositivos habia y cuantos envios exitosos hubo.
+
+5.7 NotificacionesService.cs: registrar dispositivo, listar y probar
+--------------------------------------------------------------------------------
+
+Archivo: api/src/PetCare.Application/Servicios/NotificacionesService.cs
+
+  public async Task<MensajeDto> RegistrarDispositivoAsync(
+      int usuarioId,
+      string fcmToken,
+      CancellationToken ct)
+  {
+      await notificaciones.GuardarDispositivoAsync(usuarioId, fcmToken, ct);
+      await uow.GuardarAsync(ct);
+      return new MensajeDto("Dispositivo registrado");
+  }
+
+  public async Task<IReadOnlyList<NotificacionDto>> ListarAsync(
+      int usuarioId,
+      CancellationToken ct) =>
+      (await notificaciones.DeUsuarioAsync(usuarioId, ct))
+          .Select(mapeador.Notificacion)
+          .ToList();
+
+  public async Task<MensajeDto> MarcarLeidaAsync(
+      int usuarioId,
+      int id,
+      CancellationToken ct)
+  {
+      var notificacion = await notificaciones
+          .DeUsuarioPorIdAsync(id, usuarioId, ct)
+          ?? throw new NoEncontradoException("Notificacion no encontrada");
+      notificacion.Leida = true;
+      await uow.GuardarAsync(ct);
+      return new MensajeDto("Notificacion marcada como leida");
+  }
+
+  public async Task<PruebaPushDto> ProbarAsync(
+      int usuarioId,
+      CancellationToken ct)
+  {
+      var resultado = await _notificador.EnviarAsync(
+          usuarioId,
+          "Notificacion de prueba",
+          "Las notificaciones de PetCare HN estan funcionando en este dispositivo.",
+          "PRUEBA",
+          ct);
+
+      var mensaje = resultado.Dispositivos > 0
+          ? "Notificacion enviada a tus dispositivos."
+          : "Notificacion guardada. No hay dispositivos registrados para recibir push.";
+
+      return new PruebaPushDto(
+          mensaje, resultado.Dispositivos, resultado.Enviados);
+  }
+
+  Explicacion:
+  - RegistrarDispositivoAsync guarda o actualiza el token del usuario actual.
+  - ListarAsync devuelve el historial del usuario autenticado.
+  - MarcarLeidaAsync cambia Leida = true.
+  - ProbarAsync es el endpoint de prueba: guarda la notificacion y envia el
+    push con tipo "PRUEBA".
+
+5.8 UsuariosController.cs: endpoints REST
+--------------------------------------------------------------------------------
+
+Archivo: api/src/PetCare.Api/Controllers/UsuariosController.cs
+
+  [ApiController]
+  [Route("api")]
+  [Authorize]
+  public class UsuariosController(
+      NotificacionesService notificaciones,
+      IValidator<DispositivoRequest> vDispositivo) : ControladorBase
+  {
+      [HttpPost("usuarios/me/dispositivos")]
+      public async Task<IActionResult> RegistrarDispositivo(
+          [FromBody] DispositivoRequest r,
+          CancellationToken ct)
+      {
+          await ValidarAsync(vDispositivo, r);
+          return Respuesta(
+              await notificaciones.RegistrarDispositivoAsync(
+                  Actor.Id, r.FcmToken, ct));
+      }
+
+      [HttpGet("notificaciones")]
+      public async Task<IActionResult> Listar(CancellationToken ct) =>
+          Respuesta(await notificaciones.ListarAsync(Actor.Id, ct));
+
+      [HttpPatch("notificaciones/{id:int}/leer")]
+      public async Task<IActionResult> Leer(int id, CancellationToken ct) =>
+          Respuesta(await notificaciones.MarcarLeidaAsync(Actor.Id, id, ct));
+
+      [HttpPost("notificaciones/prueba")]
+      public async Task<IActionResult> Probar(CancellationToken ct) =>
+          Respuesta(await notificaciones.ProbarAsync(Actor.Id, ct));
+  }
+
+  Explicacion:
+  - [Authorize] exige JWT valido en todas las rutas del controlador.
+  - Actor.Id sale del claim "sub" del JWT. Ver ControladorBase:
+      new(int.Parse(User.FindFirst("sub")!.Value),
+          User.FindFirst("rol")!.Value)
+    Por eso el token FCM se asocia al usuario autenticado, no a un id que
+    mande el cliente.
+  - El cuerpo del POST de registro es:
+      { "fcmToken": "token-largo-de-firebase" }
+  - El validador DispositivoValidator exige que FcmToken no este vacio y
+    tenga entre 10 y 255 caracteres.
+
+5.9 Repositorio y base de datos
+--------------------------------------------------------------------------------
+
+Archivo: api/src/PetCare.Infrastructure/Persistence/Repositorios.cs
+
+  public class NotificacionRepositorio(PetCareDbContext db)
+      : INotificacionRepositorio
+  {
+      public async Task<IReadOnlyList<Notificacion>> DeUsuarioAsync(
+          int usuarioId, CancellationToken ct) =>
+          await db.Notificaciones
+              .Where(n => n.UsuarioId == usuarioId)
+              .OrderByDescending(n => n.CreatedAt)
+              .ThenByDescending(n => n.Id)
+              .Take(100)
+              .ToListAsync(ct);
+
+      public Task<Notificacion?> DeUsuarioPorIdAsync(
+          int id, int usuarioId, CancellationToken ct) =>
+          db.Notificaciones.FirstOrDefaultAsync(
+              n => n.Id == id && n.UsuarioId == usuarioId, ct);
+
+      public void Agregar(Notificacion notificacion) =>
+          db.Notificaciones.Add(notificacion);
+
+      public async Task<IReadOnlyList<string>> TokensDeUsuarioAsync(
+          int usuarioId, CancellationToken ct) =>
+          await db.Dispositivos
+              .Where(d => d.UsuarioId == usuarioId)
+              .Select(d => d.FcmToken)
+              .ToListAsync(ct);
+
+      public async Task GuardarDispositivoAsync(
+          int usuarioId, string fcmToken, CancellationToken ct)
+      {
+          var existente = await db.Dispositivos
+              .FirstOrDefaultAsync(d => d.FcmToken == fcmToken, ct);
+
+          if (existente is null)
+              db.Dispositivos.Add(new Dispositivo
+              {
+                  UsuarioId = usuarioId,
+                  FcmToken = fcmToken
+              });
+          else
+              existente.UsuarioId = usuarioId;
+      }
+
+      public async Task EliminarDispositivosAsync(
+          IReadOnlyList<string> fcmTokens, CancellationToken ct)
+      {
+          foreach (var token in fcmTokens.Distinct())
+          {
+              var dispositivo = await db.Dispositivos
+                  .FirstOrDefaultAsync(d => d.FcmToken == token, ct);
+              if (dispositivo is not null)
+                  db.Dispositivos.Remove(dispositivo);
+          }
+      }
+  }
+
+  Explicacion:
+  - TokensDeUsuarioAsync es la consulta clave para enviar: devuelve todos los
+    tokens FCM del usuario.
+  - GuardarDispositivoAsync hace "upsert" por token:
+      * Si el token no existe, lo inserta.
+      * Si ya existe, le actualiza el usuario.
+    Esto cubre el caso de cerrar sesion y entrar con otro usuario en el mismo
+    telefono: el token se reasigna al usuario nuevo.
+  - EliminarDispositivosAsync borra tokens que Firebase reporto como
+    invalidos.
+  - DeUsuarioAsync limita el historial a las ultimas 100 notificaciones.
+
+Archivo: api/src/PetCare.Domain/Entidades.cs
+
+  public class Dispositivo
+  {
+      public int Id { get; set; }
+      public int UsuarioId { get; set; }
+      public string FcmToken { get; set; } = "";
+  }
+
+  public class Notificacion
+  {
+      public int Id { get; set; }
+      public int UsuarioId { get; set; }
+      public string Titulo { get; set; } = "";
+      public string Mensaje { get; set; } = "";
+      public bool Leida { get; set; }
+      public DateTime CreatedAt { get; set; }
+  }
+
+Archivo: api/src/PetCare.Infrastructure/Persistence/PetCareDbContext.cs
+
+  public DbSet<Dispositivo> Dispositivos => Set<Dispositivo>();
+  public DbSet<Notificacion> Notificaciones => Set<Notificacion>();
+
+  Tabla<Dispositivo>(b, "dispositivos");
+  Tabla<Notificacion>(b, "notificaciones");
+
+  El helper Tabla<T> pone el nombre de tabla en minusculas y convierte las
+  propiedades a snake_case. Por eso las columnas son usuario_id, fcm_token,
+  created_at, etc.
+
+Archivo: api/src/PetCare.Infrastructure/Persistence/Sql/001_init.sql
+
+  CREATE TABLE IF NOT EXISTS dispositivos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id INT NOT NULL,
+    fcm_token VARCHAR(255) NOT NULL UNIQUE,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_dispositivos_usuario
+      FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+  CREATE TABLE IF NOT EXISTS notificaciones (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id INT NOT NULL,
+    titulo VARCHAR(120) NOT NULL,
+    mensaje TEXT NOT NULL,
+    leida TINYINT(1) NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_notif_usuario (usuario_id),
+    CONSTRAINT fk_notif_usuario
+      FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+  Explicacion:
+  - fcm_token es UNIQUE: un mismo token no se guarda dos veces.
+  - usuario_id relaciona el dispositivo con el dueno de la cuenta.
+  - Si se elimina el usuario, se eliminan sus dispositivos y notificaciones
+    (ON DELETE CASCADE).
+  - Las tablas se crean con el comando "migrate" del proyecto (Migrador).
+
+5.10 RecordatoriosService.cs: evento que dispara las notificaciones
+--------------------------------------------------------------------------------
+
+Archivo: api/src/PetCare.Application/Servicios/RecordatoriosService.cs
+
+  public async Task<ResultadoRecordatorios> EjecutarAsync(CancellationToken ct)
+  {
+      var hoy = DateOnly.FromDateTime(reloj.Ahora);
+
+      var vacunas = await vacunacion.PendientesRecordatorioAsync(
+          hoy, hoy.AddDays(opciones.Value.RecordatorioDias), ct);
+
+      foreach (var v in vacunas)
+      {
+          await NotificarAsync(
+              v.Mascota.DuenoId,
+              "VACUNA",
+              $"Vacuna proxima: {v.Mascota.Nombre}",
+              $"{v.Vacuna.Nombre} de {v.Mascota.Nombre} corresponde el {v.ProximaDosis:yyyy-MM-dd}. Agenda tu cita.",
+              ct);
+          v.RecordatorioEnviado = true;
+      }
+
+      var citasManana = await citas.PendientesRecordatorioAsync(
+          hoy.AddDays(1), ct);
+
+      foreach (var c in citasManana)
+      {
+          await NotificarAsync(
+              c.Mascota.DuenoId,
+              "CITA",
+              "Cita manana",
+              $"{c.Mascota.Nombre} tiene cita de {c.Servicio.Nombre} el {c.Fecha:yyyy-MM-dd} a las {c.Hora:HH:mm}.",
+              ct);
+          c.RecordatorioEnviado = true;
+      }
+
+      await uow.GuardarAsync(ct);
+      return new ResultadoRecordatorios(vacunas.Count, citasManana.Count);
+  }
+
+  private async Task NotificarAsync(
+      int usuarioId, string tipo, string titulo, string mensaje,
+      CancellationToken ct)
+  {
+      try
+      {
+          await _notificador.EnviarAsync(
+              usuarioId, titulo, mensaje, tipo, ct);
+      }
+      catch (Exception ex)
+      {
+          logger.LogError(ex,
+              "Error enviando push al usuario {UsuarioId}", usuarioId);
+      }
+  }
+
+  Explicacion:
+  - Busca vacunas cuya proxima dosis cae dentro de los proximos
+    RecordatorioDias (7 por defecto).
+  - Busca citas programadas para manana.
+  - Por cada una llama a Notificador con tipo VACUNA o CITA.
+  - Marca RecordatorioEnviado = true para no repetir.
+  - El try/catch por notificacion evita que un error de push detenga todo el
+    proceso.
+  - Al final guarda los cambios de las entidades.
+
+  Importante: ademas de RecordatoriosService, CitasService.AgendarAsync
+  notifica al veterinario asignado cuando el dueno crea una cita. Los pedidos
+  todavia no generan push automatico; si se quisiera, habria que llamar a
+  Notificador desde TiendaService.
+
+5.11 RecordatoriosHostedService.cs: programador diario
+--------------------------------------------------------------------------------
+
+Archivo: api/src/PetCare.Infrastructure/Jobs/RecordatoriosHostedService.cs
+
+  public class RecordatoriosHostedService(
+      IServiceScopeFactory scopes,
+      IReloj reloj,
+      IOptions<RecordatoriosOpciones> opciones,
+      ILogger<RecordatoriosHostedService> logger) : BackgroundService
+  {
+      protected override async Task ExecuteAsync(CancellationToken ct)
+      {
+          var opcion = opciones.Value;
+          if (!opcion.Habilitado) return;
+
+          var hora = TimeOnly.ParseExact(opcion.Hora, "HH:mm");
+
+          while (!ct.IsCancellationRequested)
+          {
+              await Task.Delay(EsperaHasta(hora), ct);
+
+              try
+              {
+                  using var scope = scopes.CreateScope();
+                  var resultado = await scope.ServiceProvider
+                      .GetRequiredService<RecordatoriosService>()
+                      .EjecutarAsync(ct);
+
+                  logger.LogInformation(
+                      "Recordatorios enviados: {Vacunas} vacunas, {Citas} citas",
+                      resultado.Vacunas, resultado.Citas);
+              }
+              catch (Exception ex) when (ex is not OperationCanceledException)
+              {
+                  logger.LogError(ex, "Error ejecutando recordatorios");
+              }
+
+              await Task.Delay(TimeSpan.FromSeconds(60), ct);
+          }
+      }
+
+      private TimeSpan EsperaHasta(TimeOnly hora)
+      {
+          var ahora = reloj.Ahora;
+          var proxima = ahora.Date.Add(hora.ToTimeSpan());
+          if (proxima <= ahora) proxima = proxima.AddDays(1);
+          return proxima - ahora;
+      }
+  }
+
+  Explicacion:
+  - Si Recordatorios:Habilitado es false, el servicio termina y no programa
+    nada.
+  - Convierte la hora "08:00" a TimeOnly.
+  - Espera hasta la proxima ocurrencia de esa hora (hoy o manana).
+  - Crea un scope porque RecordatoriosService es Scoped y el hosted service es
+    Singleton.
+  - Ejecuta el envio, registra cuantas vacunas/citas proceso y espera 60
+    segundos para no ejecutar dos veces el mismo minuto.
+  - IReloj usa la zona horaria America/Tegucigalpa configurada en App.
+
+5.12 AdminController.cs: ejecutar recordatorios manualmente
+--------------------------------------------------------------------------------
+
+Archivo: api/src/PetCare.Api/Controllers/AdminController.cs
+
+  [HttpPost("recordatorios/ejecutar")]
+  public async Task<IActionResult> EjecutarRecordatorios(CancellationToken ct) =>
+      Respuesta(await recordatorios.EjecutarAsync(ct));
+
+  Explicacion:
+  - Ruta completa: POST /api/admin/recordatorios/ejecutar
+  - Requiere JWT con rol Administrador.
+  - Sirve para probar el flujo sin esperar a las 08:00.
+
+5.13 Program.cs y ControladorBase.cs
+--------------------------------------------------------------------------------
+
+Archivo: api/src/PetCare.Api/Program.cs
+
+  var builder = WebApplication.CreateBuilder(args);
+  ...
+  builder.Services.AddInfrastructure(configuracion);
+  builder.Services.AddApplication();
+  ...
+  app.UseAuthentication();
+  app.UseAuthorization();
+  app.MapControllers();
+
+  Explicacion:
+  - AddInfrastructure registra Firebase, repositorios y el job.
+  - AddApplication registra los servicios de negocio.
+  - UseAuthentication valida el JWT antes de llegar a los controladores.
+  - El ContentRootPath que usa PushFcm para la cuenta de servicio corresponde
+    a la carpeta del proyecto API cuando se ejecuta con dotnet run.
+
+Archivo: api/src/PetCare.Api/Infraestructura/ControladorBase.cs
+
+  protected Actor Actor =>
+      new(int.Parse(User.FindFirst("sub")!.Value),
+          User.FindFirst("rol")!.Value);
+
+  Explicacion:
+  - El claim "sub" es el id del usuario autenticado.
+  - El claim "rol" es su rol (Dueno, Veterinario, Administrador).
+  - Actor.Id es lo que se usa para asociar el token FCM y las notificaciones
+    al usuario correcto.
+
+
+6. SECUENCIA COMPLETA, PASO A PASO
+================================================================================
+
+Paso 1. Compilacion de la app
+  - Gradle lee mobile/google-services.json gracias al plugin
+    com.google.gms.google-services.
+  - Se genera la configuracion interna de Firebase para el package
+    com.uth.proyectofinal.
+  - El SDK de Firebase queda inicializado automaticamente.
+
+Paso 2. Primer arranque de la app
+  - PetCareApp.onCreate() crea el AppContainer y el canal
+    "petcare_recordatorios".
+  - MainActivity pide el permiso POST_NOTIFICATIONS en Android 13+.
+
+Paso 3. Inicio de sesion
+  - El usuario ingresa correo y contrasena.
+  - AuthRepository.login() llama a POST /api/auth/login.
+  - La API responde accessToken (JWT), refreshToken y datos del usuario.
+  - TokenStore guarda todo.
+  - LoginScreen llama a push.sync().
+
+Paso 4. Obtencion del token FCM
+  - PushRegistrar.sync() verifica que exista accessToken.
+  - FirebaseMessaging.getInstance().token pide el token al SDK.
+  - El SDK, a traves de Google Play Services, obtiene un token unico para esa
+    app + dispositivo + proyecto Firebase.
+
+Paso 5. Registro del token en la API
+  - PushRegistrar.send(token) llama a
+    NotificacionRepository.registrarDispositivo(token).
+  - Retrofit hace POST /api/usuarios/me/dispositivos con:
+      Authorization: Bearer <accessToken>
+      Body: { "fcmToken": "<token>" }
+  - La API valida el JWT, obtiene Actor.Id y ejecuta
+    NotificacionesService.RegistrarDispositivoAsync.
+  - El repositorio inserta o actualiza la fila en dispositivos.
+  - La API responde "Dispositivo registrado".
+
+Paso 6. Ocurre el evento
+  - El job diario ejecuta RecordatoriosService a la hora configurada, o un
+    administrador llama a POST /api/admin/recordatorios/ejecutar, o el usuario
+    llama a POST /api/notificaciones/prueba.
+  - Tambien ocurre cuando un dueno agenda una cita: CitasService.AgendarAsync
+    guarda la cita y notifica al veterinario asignado con tipo CITA.
+  - Se identifican las vacunas/citas, el veterinario o la prueba.
+
+Paso 7. La API guarda el historial
+  - Notificador.EnviarAsync crea una fila en notificaciones con usuario,
+    titulo, mensaje y fecha.
+  - Guarda con UnitOfWork.
+  - La notificacion ya existe aunque el push falle.
+
+Paso 8. La API busca los tokens
+  - NotificacionRepositorio.TokensDeUsuarioAsync consulta:
+      SELECT fcm_token FROM dispositivos WHERE usuario_id = <id>;
+  - Si no hay filas, termina sin llamar a Firebase.
+
+Paso 9. La API envia a Firebase
+  - Notificador llama a IPushSender.EnviarAsync.
+  - PushFcm verifica que la cuenta de servicio exista.
+  - Si es la primera vez, crea FirebaseApp con GoogleCredential.FromFile.
+  - Llama a SendEachForMulticastAsync con tokens, titulo, mensaje, data
+    ["tipo"] y AndroidConfig con canal y prioridad alta.
+  - Firebase valida la credencial y acepta el mensaje.
+
+Paso 10. Firebase entrega al telefono
+  - FCM busca el token y entrega el mensaje al dispositivo.
+  - Si la app esta en primer plano, FcmService.onMessageReceived() arma y
+    muestra la notificacion.
+  - Si la app esta en segundo plano o cerrada, Android muestra la notificacion
+    del sistema usando el bloque notification y el canal por defecto.
+  - Si el token es invalido, Firebase devuelve error y la API lo elimina de
+    dispositivos.
+
+Paso 11. El usuario toca la notificacion
+  - Se abre MainActivity (o se llama onNewIntent si ya estaba abierta).
+  - Llega el extra "abrir" = "notificaciones" o el extra "tipo" = VACUNA/CITA.
+  - MainActivity llama a PushEvents.solicitarAbrir().
+  - AppNavHost detecta el evento y navega a Routes.NOTIFICACIONES.
+  - NotificacionesScreen consulta GET /api/notificaciones y muestra el
+    historial guardado en MySQL.
+
+Paso 12. Rotacion del token
+  - Si Firebase emite un token nuevo, FcmService.onNewToken() lo envia a la
+    API con el mismo endpoint.
+  - El repositorio actualiza la fila existente o inserta una nueva.
+
+
+7. PRIMER PLANO VS SEGUNDO PLANO (MUY IMPORTANTE)
+================================================================================
+
+La API envia DOS cosas en el mismo mensaje:
+
+  Notification = { Title, Body }
+  Data = { "tipo": "VACUNA" | "CITA" | "PRUEBA" }
+
+Comportamiento en Android:
+
+  App en PRIMER PLANO:
+    - FCM entrega el mensaje a FcmService.onMessageReceived().
+    - La app arma la notificacion con NotificationCompat.
+    - Se usa el PendingIntent que agrega el extra "abrir".
+    - La notificacion se muestra con el canal petcare_recordatorios.
+
+  App en SEGUNDO PLANO o CERRADA:
+    - Android muestra automaticamente la notificacion del sistema a partir
+      del bloque Notification.
+    - onMessageReceived() NO se ejecuta.
+    - Se usan los meta-data del manifest para canal, icono y color.
+    - Al tocar, el sistema abre MainActivity y le pasa los datos (incluido
+      "tipo"), por eso MainActivity revisa hasExtra("tipo").
+
+  App FORZADA A DETENERSE (force stop):
+    - Android puede bloquear la recepcion hasta que el usuario vuelva a abrir
+      la app. No es un fallo de Firebase ni de la API.
+
+  Si solo se enviara "data" sin "notification":
+    - En segundo plano no se muestra sola; habria que usar un mensaje de datos
+      y trabajo en segundo plano. Este proyecto envia ambos para simplificar.
+
+Por eso el codigo revisa dos extras distintos:
+  - "abrir": lo pone la notificacion creada por la propia app en primer plano.
+  - "tipo": lo manda la API como dato y llega cuando el sistema abre la app
+    desde una notificacion en segundo plano.
+
+
+8. COMO PROBARLO
+================================================================================
+
+8.1 Requisitos previos
+--------------------------------------------------------------------------------
+
+  - API corriendo y accesible desde el telefono.
+  - Base de datos MySQL con las tablas dispositivos y notificaciones.
+  - Archivo api/src/PetCare.Api/firebase-service-account.json presente.
+  - App instalada en un dispositivo fisico con Google Play Services o en un
+    emulador con Google Play (no un emulador AOSP sin Play).
+  - Permiso de notificaciones aceptado.
+  - API_BASE_URL correcta:
+      * Emulador Android: http://10.0.2.2:5000
+      * Telefono fisico: http://<IP_LAN_DE_LA_PC>:5000
+    La API debe escuchar en 0.0.0.0, no solo en localhost.
+  - Si usas telefono fisico, telefono y PC deben estar en la misma red.
+
+8.2 Verificar que el token se registro
+--------------------------------------------------------------------------------
+
+  En MySQL:
+
+    SELECT id, usuario_id, fcm_token, created_at
+    FROM dispositivos
+    ORDER BY id DESC;
+
+  Debe aparecer una fila con el usuario que inicio sesion y un token largo.
+  Si la tabla esta vacia:
+    - Revisa que el login haya sido exitoso.
+    - Revisa que la app tenga permiso de notificaciones.
+    - Revisa Logcat por errores de Firebase o de red.
+    - Revisa que la URL de la API sea correcta.
+
+8.3 Enviar una notificacion de prueba
+--------------------------------------------------------------------------------
+
+  ##############################################################################
+  # 1) Login para obtener el accessToken
+  ##############################################################################
+
+  curl -X POST http://localhost:5000/api/auth/login \
+    -H "Content-Type: application/json" \
+    -d '{"email":"dueno@demo.hn","password":"Demo12345"}'
+
+  La respuesta trae data.accessToken.
+
+  ##############################################################################
+  # 2) Enviar la prueba (reemplaza <TOKEN>)
+  ##############################################################################
+
+  curl -X POST http://localhost:5000/api/notificaciones/prueba \
+    -H "Authorization: Bearer <TOKEN>"
+
+  Respuesta esperada si hay dispositivos:
+
+    {
+      "success": true,
+      "data": {
+        "message": "Notificacion enviada a tus dispositivos.",
+        "dispositivos": 1,
+        "enviados": 1
+      }
+    }
+
+  Si no hay dispositivos:
+
+    "Notificacion guardada. No hay dispositivos registrados para recibir push."
+
+8.4 Ejecutar recordatorios manualmente (rol administrador)
+--------------------------------------------------------------------------------
+
+  curl -X POST http://localhost:5000/api/admin/recordatorios/ejecutar \
+    -H "Authorization: Bearer <TOKEN_ADMIN>"
+
+  Respuesta esperada:
+
+    {
+      "success": true,
+      "data": {
+        "vacunas": <cantidad>,
+        "citas": <cantidad>
+      }
+    }
+
+8.5 Revisar el modo desarrollo
+--------------------------------------------------------------------------------
+
+  Si la API escribe en consola:
+
+    [push-dev] Notificacion de prueba: ... (1 dispositivo(s))
+
+  significa que Firebase NO esta activo: la cuenta de servicio no existe o la
+  ruta esta mal. La notificacion se guardo en MySQL, pero no se envio push.
+
+8.6 Ver el historial en la app
+--------------------------------------------------------------------------------
+
+  Abre la pantalla de Notificaciones. Debe listar las filas de la tabla
+  notificaciones del usuario. Esto funciona aunque el push no haya llegado,
+  porque el historial se consulta por REST.
+
+
+9. PROBLEMAS COMUNES Y SOLUCION
+================================================================================
+
+  Sintoma: la app no recibe nada y la tabla dispositivos esta vacia.
+  Causa posible:
+    - El usuario no inicio sesion (no hay accessToken).
+    - Firebase no pudo generar el token (emulador sin Google Play Services).
+    - La app no puede llegar a la API (URL incorrecta, firewall, API en
+      localhost y telefono fisico).
+    - El endpoint devuelve 401 porque el JWT no se envia o expiro.
+  Solucion:
+    - Inicia sesion de nuevo.
+    - Usa un dispositivo/emulador con Google Play Services.
+    - Configura API_BASE_URL con la IP correcta y reinicia la app.
+    - Revisa Logcat y la respuesta HTTP.
+
+  Sintoma: la API responde "Dispositivo registrado" pero no llega el push.
+  Causa posible:
+    - Falta firebase-service-account.json o la ruta es incorrecta.
+    - La API esta en modo [push-dev].
+    - El proyecto del cliente y el de la cuenta de servicio son distintos.
+    - El token es viejo o invalido.
+    - El usuario desactivo las notificaciones de la app o del canal.
+  Solucion:
+    - Verifica el archivo y la ruta.
+    - Revisa la consola de la API.
+    - Usa el mismo proyecto de Firebase en google-services.json y en la
+      cuenta de servicio.
+    - Vuelve a iniciar sesion para registrar un token nuevo.
+    - Revisa Ajustes > Apps > PetCare HN > Notificaciones.
+
+  Sintoma: la API responde 401 Unauthorized.
+  Causa posible:
+    - No se envio Authorization: Bearer.
+    - El accessToken expiro (30 minutos por defecto).
+    - El refresh token tambien expiro o fue revocado.
+  Solucion:
+    - Vuelve a iniciar sesion.
+    - Verifica que AuthInterceptor este agregando la cabecera.
+
+  Sintoma: error SenderIdMismatch.
+  Causa posible:
+    - El token FCM pertenece a otro proyecto de Firebase.
+  Solucion:
+    - Usa el google-services.json y la cuenta de servicio del mismo proyecto.
+    - Desinstala y reinstala la app para generar un token del proyecto
+      correcto.
+
+  Sintoma: error Unregistered.
+  Causa posible:
+    - La app se desinstalo, se borraron datos o Firebase roto el token.
+  Solucion:
+    - La API elimina el token automaticamente.
+    - Abre la app e inicia sesion para registrar el token nuevo.
+
+  Sintoma: la notificacion llega solo con la app abierta.
+  Causa posible:
+    - Restricciones de bateria del fabricante.
+    - La app fue forzada a detenerse.
+    - El mensaje no tiene bloque notification.
+  Solucion:
+    - Quita la optimizacion de bateria para la app.
+    - Abre la app de nuevo.
+    - Revisa que PushFcm envie Notification ademas de Data.
+
+  Sintoma: no suena ni vibra.
+  Causa posible:
+    - El usuario bajo la importancia del canal "Recordatorios".
+    - El telefono esta en silencio.
+  Solucion:
+    - Revisa la configuracion del canal en Android.
+    - IMPORTANCE_HIGH solo aplica si el usuario no lo cambio.
+
+  Sintoma: se duplican notificaciones.
+  Causa posible:
+    - Varios dispositivos registrados para el mismo usuario (es esperado).
+    - Varias filas con el mismo token (no deberia pasar por el UNIQUE).
+  Solucion:
+    - Revisa la tabla dispositivos.
+    - El endpoint de registro hace upsert por fcm_token.
+
+
+10. SEGURIDAD
+================================================================================
+
+  - mobile/google-services.json es configuracion publica del cliente. No es
+    un secreto, pero conviene restringir su API key en Google Cloud Console.
+  - api/src/PetCare.Api/firebase-service-account.json es PRIVADO. Nunca debe
+    subirse al repositorio, compartirse ni incluirse en el APK. Esta en
+    .gitignore.
+  - El endpoint de registro exige JWT. El usuario solo puede registrar tokens
+    para su propia cuenta porque el id sale del claim "sub".
+  - El token FCM identifica un dispositivo. Tratalo como dato sensible: no lo
+    imprimas en logs de produccion ni lo expongas en respuestas publicas.
+  - En produccion usa HTTPS para la API; el manifest permite cleartext porque
+    el proyecto se usa en desarrollo local.
+  - El refresh token y el access token se guardan en
+    EncryptedSharedPreferences en el telefono.
+  - La cuenta de servicio debe tener permisos minimos (Firebase Admin SDK
+    Administrator / Cloud Messaging) y rotarse si se filtra.
+
+
+11. MAPA DE ARCHIVOS
+================================================================================
+
+  Android:
+    mobile/google-services.json
+    mobile/build.gradle.kts
+    gradle/libs.versions.toml
+    build.gradle.kts
+    mobile/src/main/AndroidManifest.xml
+    mobile/src/main/java/com/uth/proyectofinal/PetCareApp.kt
+    mobile/src/main/java/com/uth/proyectofinal/AppContainer.kt
+    mobile/src/main/java/com/uth/proyectofinal/MainActivity.kt
+    mobile/src/main/java/com/uth/proyectofinal/push/PushNotifications.kt
+    mobile/src/main/java/com/uth/proyectofinal/push/PushRegistrar.kt
+    mobile/src/main/java/com/uth/proyectofinal/push/FcmService.kt
+    mobile/src/main/java/com/uth/proyectofinal/push/PushEvents.kt
+    mobile/src/main/java/com/uth/proyectofinal/ui/auth/SplashScreen.kt
+    mobile/src/main/java/com/uth/proyectofinal/ui/auth/LoginScreen.kt
+    mobile/src/main/java/com/uth/proyectofinal/ui/navigation/AppNavHost.kt
+    mobile/src/main/java/com/uth/proyectofinal/ui/perfil/NotificacionesScreen.kt
+    mobile/src/main/java/com/uth/proyectofinal/data/repository/AuthRepository.kt
+    mobile/src/main/java/com/uth/proyectofinal/data/repository/NotificacionRepository.kt
+    mobile/src/main/java/com/uth/proyectofinal/data/remote/ApiService.kt
+    mobile/src/main/java/com/uth/proyectofinal/data/remote/ApiClient.kt
+    mobile/src/main/java/com/uth/proyectofinal/data/remote/AuthInterceptor.kt
+    mobile/src/main/java/com/uth/proyectofinal/data/local/TokenStore.kt
+
+  API .NET:
+    api/src/PetCare.Api/appsettings.json
+    .env.example
+    api/src/PetCare.Api/firebase-service-account.json   (privado, no versionado)
+    api/src/PetCare.Api/Program.cs
+    api/src/PetCare.Api/Controllers/UsuariosController.cs
+    api/src/PetCare.Api/Controllers/AdminController.cs
+    api/src/PetCare.Api/Infraestructura/ControladorBase.cs
+    api/src/PetCare.Application/Servicios/CitasService.cs
+    api/src/PetCare.Application/Servicios/Notificador.cs
+    api/src/PetCare.Application/Servicios/NotificacionesService.cs
+    api/src/PetCare.Application/Servicios/RecordatoriosService.cs
+    api/src/PetCare.Application/Abstracciones/Servicios.cs
+    api/src/PetCare.Application/DependencyInjection.cs
+    api/src/PetCare.Infrastructure/Services/PushFcm.cs
+    api/src/PetCare.Infrastructure/Opciones.cs
+    api/src/PetCare.Infrastructure/DependencyInjection.cs
+    api/src/PetCare.Infrastructure/Jobs/RecordatoriosHostedService.cs
+    api/src/PetCare.Infrastructure/Persistence/Repositorios.cs
+    api/src/PetCare.Infrastructure/Persistence/PetCareDbContext.cs
+    api/src/PetCare.Infrastructure/Persistence/Sql/001_init.sql
+    api/src/PetCare.Domain/Entidades.cs
+
+  Documentacion:
+    README.md (seccion 5, configuracion de Firebase)
+    docs/CONEXION-FIREBASE-NOTIFICACIONES.txt (este archivo)
+
+
+12. RESUMEN FINAL
+================================================================================
+
+  1. google-services.json conecta la app Android con el proyecto Firebase y
+     permite que el SDK obtenga un token FCM.
+
+  2. La app envia ese token a la API en POST /api/usuarios/me/dispositivos,
+     autenticada con el JWT del usuario.
+
+  3. La API guarda el token en MySQL, en la tabla dispositivos.
+
+  4. Cuando ocurre un evento, Notificador guarda la notificacion en MySQL y
+     busca los tokens del usuario.
+
+  5. PushFcm se autentica con firebase-service-account.json y envia el
+     mensaje a Firebase Cloud Messaging.
+
+  6. Firebase entrega el push al telefono. Si la app esta abierta,
+     FcmService.onMessageReceived() lo muestra; si esta cerrada, Android lo
+     muestra usando el bloque notification y el canal por defecto.
+
+  7. Al tocar la notificacion, MainActivity detecta el extra y navega a la
+     pantalla de Notificaciones, que carga el historial desde la API.
+
+  8. Si Firebase reporta tokens invalidos, la API los elimina. Si la app
+     recibe un token nuevo, FcmService.onNewToken() lo vuelve a registrar.
+
+  9. Al crear una cita, CitasService.AgendarAsync notifica al veterinario
+     asignado con tipo CITA. Si el veterinario no tiene token registrado, la
+     notificacion igual queda en su historial dentro de la app.
+
+================================================================================
+ FIN DEL DOCUMENTO
+================================================================================

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using PetCare.Application.Abstracciones;
 using PetCare.Application.Common;
@@ -13,11 +14,14 @@ public class CitasServiceTests
     private readonly Mock<IMascotaRepositorio> _mascotas = new();
     private readonly Mock<ICatalogoRepositorio> _catalogo = new();
     private readonly Mock<IVeterinarioRepositorio> _veterinarios = new();
+    private readonly Mock<INotificacionRepositorio> _notificaciones = new();
+    private readonly Mock<IPushSender> _push = new();
     private readonly Mock<IUnitOfWork> _uow = new();
     private readonly DateTime _ahora = new(2030, 1, 1, 8, 0, 0);
 
     private CitasService Crear() => new(_citas.Object, _mascotas.Object, _catalogo.Object,
-        _veterinarios.Object, _uow.Object, Mocks.Reloj(_ahora).Object, Mocks.Mapeador());
+        _veterinarios.Object, _notificaciones.Object, _push.Object, _uow.Object,
+        Mocks.Reloj(_ahora).Object, Mocks.Mapeador(), NullLogger<CitasService>.Instance);
 
     private static CitaRequest Solicitud(string hora = "09:00") =>
         new(1, 1, 3, new DateOnly(2030, 1, 1), hora);
@@ -44,11 +48,47 @@ public class CitasServiceTests
         Cita? guardada = null;
         _citas.Setup(c => c.Agregar(It.IsAny<Cita>())).Callback<Cita>(c => { guardada = c; c.Mascota = mascota; c.Servicio = servicio; c.Veterinario = vet; });
         _citas.Setup(c => c.PorIdAsync(It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => guardada);
+        _notificaciones.Setup(n => n.TokensDeUsuarioAsync(3, It.IsAny<CancellationToken>())).ReturnsAsync([]);
 
         await Crear().AgendarAsync(new Actor(5, Roles.Dueno), Solicitud(), default);
         servicio.Precio = 500m;
 
         Assert.Equal(350m, guardada!.PrecioServicioHistorico);
+    }
+
+    [Fact]
+    public async Task Agendar_NotificaAlVeterinarioAsignado()
+    {
+        var mascota = Datos.Mascota(1, 5);
+        var servicio = Datos.Servicio();
+        var vet = Datos.Usuario(3, Roles.Veterinario);
+        vet.Horarios = [new VeterinarioHorario { DiaSemana = 2, HoraInicio = new TimeOnly(8, 0), HoraFin = new TimeOnly(12, 0) }];
+        _mascotas.Setup(m => m.PorIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(mascota);
+        _catalogo.Setup(c => c.ServicioPorIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(servicio);
+        _veterinarios.Setup(v => v.PorIdAsync(3, It.IsAny<CancellationToken>())).ReturnsAsync(vet);
+        _citas.Setup(c => c.ActivasPorVeterinarioYFechaAsync(3, It.IsAny<DateOnly>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        Cita? guardada = null;
+        _citas.Setup(c => c.Agregar(It.IsAny<Cita>())).Callback<Cita>(c => { guardada = c; c.Mascota = mascota; c.Servicio = servicio; c.Veterinario = vet; });
+        _citas.Setup(c => c.PorIdAsync(It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => guardada);
+        _notificaciones.Setup(n => n.TokensDeUsuarioAsync(3, It.IsAny<CancellationToken>())).ReturnsAsync(["fcm-vet"]);
+        _push.Setup(p => p.EnviarAsync(
+                It.IsAny<IReadOnlyList<string>>(),
+                It.IsAny<string>(),
+                It.IsAny<string>(),
+                It.IsAny<IReadOnlyDictionary<string, string>>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ResultadoPush(1, []));
+
+        await Crear().AgendarAsync(new Actor(5, Roles.Dueno), Solicitud(), default);
+
+        _notificaciones.Verify(n => n.Agregar(It.Is<Notificacion>(x =>
+            x.UsuarioId == 3 && x.Titulo == "Nueva cita agendada")), Times.Once);
+        _push.Verify(p => p.EnviarAsync(
+            It.Is<IReadOnlyList<string>>(t => t.Contains("fcm-vet")),
+            "Nueva cita agendada",
+            It.IsAny<string>(),
+            It.IsAny<IReadOnlyDictionary<string, string>>(),
+            It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]

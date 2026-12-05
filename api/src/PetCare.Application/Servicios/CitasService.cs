@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using PetCare.Application.Abstracciones;
 using PetCare.Application.Common;
 using PetCare.Application.Contratos;
@@ -10,10 +11,15 @@ public class CitasService(
     IMascotaRepositorio mascotas,
     ICatalogoRepositorio catalogo,
     IVeterinarioRepositorio veterinarios,
+    INotificacionRepositorio notificaciones,
+    IPushSender push,
     IUnitOfWork uow,
     IReloj reloj,
-    Mapeador mapeador)
+    Mapeador mapeador,
+    ILogger<CitasService> logger)
 {
+    private readonly Notificador _notificador = new(notificaciones, push, uow, reloj);
+
     public async Task<CitaDto> AgendarAsync(Actor actor, CitaRequest r, CancellationToken ct)
     {
         var mascota = await mascotas.PorIdAsync(r.MascotaId, ct);
@@ -50,6 +56,21 @@ public class CitasService(
         };
         citas.Agregar(cita);
         await uow.GuardarAsync(ct);
+
+        try
+        {
+            await _notificador.EnviarAsync(
+                cita.VeterinarioId,
+                "Nueva cita agendada",
+                $"{mascota.Nombre} tiene cita de {servicio.Nombre} el {r.Fecha:yyyy-MM-dd} a las {hora:HH:mm}.",
+                "CITA",
+                ct);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "No se pudo notificar al veterinario {VeterinarioId}", cita.VeterinarioId);
+        }
+
         return mapeador.Cita(await Cargar(cita.Id, ct));
     }
 
