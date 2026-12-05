@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flujo de notificaciones · PetCare HN</title>
+<style>
+:root{
+  --ink:#10231D;
+  --muted:#5B6B66;
+  --brand:#1B7F5C;
+  --brand-dark:#0E4D39;
+  --brand-soft:#E8F4EF;
+  --line:#D9E4E0;
+  --bg:#F5F8F7;
+  --card:#FFFFFF;
+  --amber:#C77A1E;
+  --amber-soft:#FDF3E3;
+  --blue:#2E6BB0;
+  --blue-soft:#EDF3FB;
+  --purple:#7A5AA6;
+  --red:#B4453E;
+  --shadow:0 18px 45px rgba(16,35,29,.08);
+  --radius:20px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:
+    radial-gradient(circle at 8% 4%, rgba(27,127,92,.08), transparent 28%),
+    radial-gradient(circle at 92% 18%, rgba(199,122,30,.06), transparent 24%),
+    var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 22px 70px}
+a{color:var(--brand-dark)}
+code,.mono{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  font-size:.9em;
+}
+code{
+  background:#EFF5F2;
+  border:1px solid #DCE8E3;
+  border-radius:5px;
+  padding:1px 5px;
+  color:#174A39;
+  white-space:nowrap;
+}
+.hero{
+  position:relative;
+  overflow:hidden;
+  border-radius:28px;
+  padding:52px 54px 46px;
+  background:
+    radial-gradient(circle at 82% 12%, rgba(255,255,255,.12), transparent 20%),
+    radial-gradient(circle at 96% 88%, rgba(243,182,92,.18), transparent 26%),
+    linear-gradient(135deg,#0C3D2E 0%,#126248 58%,#1B7F5C 100%);
+  color:#fff;
+  box-shadow:0 24px 60px rgba(14,77,57,.22);
+}
+.hero::before,.hero::after{
+  content:"";
+  position:absolute;
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:50%;
+  pointer-events:none;
+}
+.hero::before{width:420px;height:420px;right:-130px;top:-190px}
+.hero::after{width:260px;height:260px;right:40px;bottom:-170px;background:rgba(255,255,255,.035)}
+.hero-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  border:1px solid rgba(255,255,255,.28);
+  background:rgba(255,255,255,.1);
+  border-radius:999px;
+  padding:7px 14px;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.hero-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:#F3B65C;box-shadow:0 0 0 4px rgba(243,182,92,.2)}
+.hero h1{
+  margin:20px 0 10px;
+  font-size:clamp(38px,5.4vw,64px);
+  line-height:1.02;
+  letter-spacing:-.045em;
+  font-weight:800;
+  max-width:760px;
+}
+.hero-sub{
+  margin:0;
+  max-width:700px;
+  font-size:clamp(16px,2vw,20px);
+  color:rgba(255,255,255,.86);
+}
+.hero-meta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+  margin-top:30px;
+}
+.hero-meta span{
+  border-radius:999px;
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.18);
+  padding:6px 12px;
+  font-size:12px;
+  font-weight:600;
+  color:rgba(255,255,255,.92);
+}
+.print-btn{
+  position:absolute;
+  right:34px;
+  top:34px;
+  z-index:2;
+  border:1px solid rgba(255,255,255,.35);
+  background:rgba(255,255,255,.12);
+  color:#fff;
+  border-radius:10px;
+  padding:9px 14px;
+  font-size:12.5px;
+  font-weight:700;
+  cursor:pointer;
+  backdrop-filter:blur(6px);
+}
+.print-btn:hover{background:rgba(255,255,255,.2)}
+.toc{
+  position:sticky;
+  top:14px;
+  z-index:20;
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin:20px 0 0;
+  padding:8px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:rgba(255,255,255,.88);
+  backdrop-filter:blur(12px);
+  box-shadow:0 8px 24px rgba(16,35,29,.06);
+}
+.toc a{
+  flex:1 1 auto;
+  text-align:center;
+  padding:8px 12px;
+  border-radius:9px;
+  color:var(--muted);
+  text-decoration:none;
+  font-size:13px;
+  font-weight:700;
+  white-space:nowrap;
+}
+.toc a:hover{background:var(--brand-soft);color:var(--brand-dark)}
+section{margin-top:58px;scroll-margin-top:90px}
+.section-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:22px}
+.section-num{
+  flex:0 0 auto;
+  display:grid;
+  place-items:center;
+  width:44px;height:44px;
+  border-radius:13px;
+  background:var(--brand-dark);
+  color:#fff;
+  font-weight:800;
+  font-size:15px;
+  box-shadow:0 8px 18px rgba(14,77,57,.2);
+}
+.section-head h2{margin:0;font-size:clamp(25px,3.2vw,34px);letter-spacing:-.03em;line-height:1.15}
+.section-head p{margin:5px 0 0;color:var(--muted);max-width:760px;font-size:15px}
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+}
+.pipeline{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+  margin:24px 0 0;
+}
+.pipe-step{
+  position:relative;
+  padding:22px 20px 20px;
+  border-radius:16px;
+  border:1px solid var(--line);
+  background:#fff;
+  box-shadow:0 10px 24px rgba(16,35,29,.05);
+}
+.pipe-step:not(:last-child)::after{
+  content:"→";
+  position:absolute;
+  right:-15px;
+  top:50%;
+  transform:translateY(-50%);
+  z-index:2;
+  display:grid;
+  place-items:center;
+  width:26px;height:26px;
+  border-radius:50%;
+  background:var(--brand-soft);
+  color:var(--brand-dark);
+  font-weight:800;
+  font-size:14px;
+  border:1px solid #CFE3DA;
+}
+.pipe-kicker{font-size:10.5px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--brand)}
+.pipe-step h3{margin:7px 0 4px;font-size:16px;letter-spacing:-.01em}
+.pipe-step p{margin:0;color:var(--muted);font-size:12.7px;line-height:1.5}
+.pipe-step.dark{background:linear-gradient(150deg,#0F4C3A,#1B7F5C);border-color:transparent;color:#fff}
+.pipe-step.dark .pipe-kicker{color:#F3B65C}
+.pipe-step.dark p{color:rgba(255,255,255,.82)}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;min-width:860px}
+th,td{padding:14px 16px;text-align:left;vertical-align:top;border-bottom:1px solid #E8EFEC;font-size:13.2px}
+th{background:#F4F8F6;color:#4A5C56;font-size:11px;letter-spacing:.07em;text-transform:uppercase;font-weight:800}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#FAFCFB}
+td strong{font-size:13.5px}
+.small{font-size:11.5px;color:var(--muted)}
+.tag{
+  display:inline-flex;
+  align-items:center;
+  border-radius:999px;
+  padding:3px 9px;
+  font-size:10.5px;
+  font-weight:800;
+  letter-spacing:.04em;
+  white-space:nowrap;
+}
+.tag.new{background:#E5F4EC;color:#136342;border:1px solid #BFE2D1}
+.tag.old{background:#F1F4F3;color:#677771;border:1px solid #DDE5E2}
+.pill{
+  display:inline-flex;
+  border-radius:999px;
+  padding:2px 9px;
+  font-size:11px;
+  font-weight:700;
+  white-space:nowrap;
+}
+.pill-admin{background:var(--blue-soft);color:#1F4F88;border:1px solid #CADBF1}
+.pill-dueno{background:var(--brand-soft);color:#136342;border:1px solid #C7E4D5}
+.pill-vet{background:#E7F3F3;color:#1D6262;border:1px solid #C6E2E2}
+.event-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.dot-green{background:var(--brand)}
+.dot-blue{background:var(--blue)}
+.dot-amber{background:var(--amber)}
+.dot-gray{background:#8A9994}
+.scroll-hint{
+  display:none;
+  margin:10px 26px 0;
+  color:#74847E;
+  font-size:11.5px;
+  font-weight:700;
+}
+.arch-wrap{
+  margin-top:22px;
+  padding:20px;
+  border:1px solid var(--line);
+  border-radius:20px;
+  background:linear-gradient(180deg,#FFFFFF,#F9FCFB);
+  box-shadow:var(--shadow);
+  overflow-x:auto;
+}
+.arch-wrap svg{display:block;width:100%;min-width:980px;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin:14px 4px 0;color:var(--muted);font-size:12px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{display:inline-block;width:26px;height:0;border-top:2px solid #7C8B86}
+.legend i.dashed{border-top:2px dashed #C77A1E}
+.legend i.blue{border-top:2px solid #2E6BB0}
+.legend i.amber{border-top:2px solid #C77A1E}
+.flow{
+  margin-top:22px;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:22px;
+  box-shadow:var(--shadow);
+  overflow:hidden;
+}
+.flow-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:22px;
+  padding:24px 26px 18px;
+  border-bottom:1px solid #EDF2F0;
+  background:linear-gradient(180deg,#FBFDFC,#FFFFFF);
+}
+.flow-head h3{margin:7px 0 4px;font-size:22px;letter-spacing:-.02em}
+.flow-head p{margin:0;color:var(--muted);font-size:13.5px;max-width:700px}
+.recipient{
+  flex:0 0 auto;
+  text-align:right;
+  padding:10px 14px;
+  border-radius:13px;
+  background:#F5F9F7;
+  border:1px solid #DCE9E3;
+}
+.recipient span{display:block;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:#74847E;font-weight:800}
+.recipient strong{display:block;font-size:13.5px;color:var(--brand-dark);margin-top:2px}
+.seq-wrap{padding:8px 16px 2px;background:#fff;overflow-x:auto}
+.seq-wrap svg{display:block;width:100%;min-width:980px;height:auto}
+.flow-notes{
+  display:grid;
+  grid-template-columns:1.15fr .85fr;
+  gap:0;
+  border-top:1px solid #EDF2F0;
+  background:#FAFCFB;
+}
+.flow-notes > div{padding:18px 26px 20px}
+.flow-notes > div + div{border-left:1px solid #E7EFEB;background:#fff}
+.flow-notes h4{margin:0 0 7px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#6B7C76}
+.flow-notes p{margin:0;font-size:13.2px;color:#3D4E48;line-height:1.58}
+.flow-notes ul{margin:0;padding-left:17px;color:#3D4E48;font-size:13px;line-height:1.6}
+.flow-notes li{margin:3px 0}
+.quote{
+  margin:12px 0 0;
+  padding:12px 14px;
+  border-left:3px solid var(--brand);
+  background:var(--brand-soft);
+  border-radius:0 9px 9px 0;
+  font-size:12.4px;
+  color:#245544;
+  font-style:italic;
+}
+.states{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  padding:18px 20px;
+  border:1px dashed #CFE0D9;
+  border-radius:14px;
+  background:#FBFDFC;
+  margin:18px 0 0;
+}
+.state{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  border-radius:8px;
+  border:1px solid #D8E4DF;
+  background:#fff;
+  padding:5px 10px;
+  font-size:11.5px;
+  font-weight:800;
+  color:#52635D;
+  letter-spacing:.02em;
+}
+.state.alert{background:#FFF6E7;border-color:#EBCB96;color:#7A4A0E;box-shadow:0 0 0 3px rgba(199,122,30,.08)}
+.state.alert::after{content:"🔔";font-size:11px}
+.state.done{background:#E9F5EF;border-color:#C4E2D2;color:#146342}
+.state.cancel{background:#F7EFEE;border-color:#E7CFCC;color:#8A4B45}
+.arrow{color:#93A39D;font-weight:800;font-size:14px}
+.states-label{width:100%;margin:0 0 2px;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#74847E;font-weight:800}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+.rule{
+  padding:20px 20px 18px;
+  border-radius:15px;
+  border:1px solid var(--line);
+  background:#fff;
+  box-shadow:0 8px 20px rgba(16,35,29,.04);
+}
+.rule .num{
+  display:grid;place-items:center;width:28px;height:28px;border-radius:8px;
+  background:var(--brand-soft);color:var(--brand-dark);font-size:11px;font-weight:800;
+  border:1px solid #CBE4D7;margin-bottom:11px;
+}
+.rule h3{margin:0 0 5px;font-size:14.5px;letter-spacing:-.01em}
+.rule p{margin:0;font-size:12.6px;color:var(--muted);line-height:1.55}
+.callout{
+  display:flex;
+  gap:14px;
+  margin-top:20px;
+  padding:18px 20px;
+  border-radius:14px;
+  border:1px solid #CBE3D6;
+  background:linear-gradient(180deg,#EFF8F3,#E7F3EC);
+  color:#174A39;
+  font-size:13.4px;
+}
+.callout.warn{border-color:#EBCB96;background:linear-gradient(180deg,#FFF9EE,#FDF1DE);color:#6B4110}
+.callout strong{display:block;margin-bottom:2px}
+.callout-icon{font-size:20px;line-height:1.2}
+.code-table td:first-child{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.4px;color:#174A39;white-space:nowrap}
+.code-table td:last-child{color:#42534D}
+.steps{counter-reset:step;margin:22px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.steps li{position:relative;padding:14px 18px 14px 54px;background:#fff;border:1px solid var(--line);border-radius:13px;font-size:13.4px;color:#3D4E48}
+.steps li::before{
+  counter-increment:step;content:counter(step);
+  position:absolute;left:16px;top:13px;
+  display:grid;place-items:center;width:24px;height:24px;border-radius:7px;
+  background:var(--brand);color:#fff;font-size:11px;font-weight:800;
+}
+.endpoint{display:inline-flex;align-items:center;gap:6px;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:800;letter-spacing:.02em}
+.get{background:#E8F4EF;color:#146342}
+.post{background:#E8F0FA;color:#1F4F88}
+.patch{background:#FDF1DE;color:#7A4A0E}
+.footer{margin-top:60px;padding-top:22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;color:#74847E;font-size:12px}
+.footer strong{color:var(--brand-dark)}
+@media (max-width:900px){
+  .hero{padding:40px 28px 34px}
+  .print-btn{position:static;margin-top:22px}
+  .pipeline{grid-template-columns:1fr 1fr}
+  .pipe-step:nth-child(2)::after{display:none}
+  .grid-3{grid-template-columns:1fr 1fr}
+  .flow-notes{grid-template-columns:1fr}
+  .flow-notes > div + div{border-left:0;border-top:1px solid #E7EFEB}
+  .scroll-hint{display:flex;align-items:center;gap:6px}
+}
+@media (max-width:620px){
+  .wrap{padding:16px 12px 50px}
+  .hero{border-radius:20px;padding:32px 22px 28px}
+  .toc{position:static}
+  .toc a{flex:1 1 40%}
+  .pipeline,.grid-3{grid-template-columns:1fr}
+  .pipe-step:not(:last-child)::after{content:"↓";right:50%;top:auto;bottom:-15px;transform:translateX(50%)}
+  .flow-head{flex-direction:column;padding:20px}
+  .recipient{text-align:left;width:100%}
+  .flow-notes > div{padding:16px 20px}
+  .section-head{gap:12px}
+  .section-num{width:38px;height:38px;border-radius:11px;font-size:13px}
+}
+@media print{
+  body{background:#fff}
+  .wrap{max-width:none;padding:0}
+  .hero{box-shadow:none;border-radius:0;padding:30px 34px}
+  .print-btn,.toc{display:none}
+  section{margin-top:32px;break-inside:avoid}
+  .flow,.card,.rule,.table-wrap,.arch-wrap{box-shadow:none;break-inside:avoid}
+  .flow{page-break-inside:avoid}
+  a{color:inherit;text-decoration:none}
+  .seq-wrap svg,.arch-wrap svg{min-width:0}
+  .endpoint,.tag,.pill{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <button class="print-btn" onclick="window.print()">Imprimir / guardar PDF</button>
+  <span class="hero-badge">PetCare HN · Documentación técnica</span>
+  <h1>Flujo de notificaciones</h1>
+  <p class="hero-sub">Cómo viaja un evento de la API hasta el teléfono del dueño, veterinario o administrador: pedidos, citas y recordatorios.</p>
+  <div class="hero-meta">
+    <span>API .NET 10</span>
+    <span>Firebase Cloud Messaging</span>
+    <span>Android</span>
+    <span>Actualizado: diciembre 2026</span>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contenido">
+  <a href="#resumen">01 · Resumen</a>
+  <a href="#arquitectura">02 · Arquitectura</a>
+  <a href="#pedidos">03 · Pedidos</a>
+  <a href="#citas">04 · Citas</a>
+  <a href="#reglas">05 · Reglas</a>
+  <a href="#codigo">06 · Código</a>
+  <a href="#probar">07 · Probar</a>
+</nav>
+
+<section id="resumen">
+  <div class="section-head">
+    <div class="section-num">01</div>
+    <div>
+      <h2>Resumen en una vista</h2>
+      <p>La API guarda cada notificación en MySQL y, si el destinatario tiene un dispositivo registrado, envía un push por Firebase. El historial funciona incluso cuando el push no puede entregarse.</p>
+    </div>
+  </div>
+
+  <div class="pipeline" aria-label="Flujo general">
+    <div class="pipe-step">
+      <div class="pipe-kicker">Paso 1</div>
+      <h3>Ocurre el evento</h3>
+      <p>Se crea un pedido, cambia a listo para recoger o finaliza una cita.</p>
+    </div>
+    <div class="pipe-step dark">
+      <div class="pipe-kicker">Paso 2</div>
+      <h3>El servicio notifica</h3>
+      <p><code>TiendaService</code> o <code>CitasService</code> llama a <code>Notificador.EnviarAsync()</code>.</p>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-kicker">Paso 3</div>
+      <h3>Se guarda el historial</h3>
+      <p>La notificación se inserta en MySQL antes de intentar el push.</p>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-kicker">Paso 4</div>
+      <h3>Sale el push</h3>
+      <p>Firebase entrega la notificación al teléfono del destinatario.</p>
+    </div>
+  </div>
+
+  <div class="table-wrap" style="margin-top:22px">
+    <table>
+      <thead>
+        <tr>
+          <th>Evento</th>
+          <th>Lo provoca</th>
+          <th>Recibe</th>
+          <th>Notificación</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="event-dot dot-green"></span><strong>Pedido creado</strong></td>
+          <td>Cliente con rol Dueño</td>
+          <td><span class="pill pill-admin">Todos los administradores activos</span></td>
+          <td><strong>Nuevo pedido recibido</strong><br><span class="small">Incluye cliente, monto y productos.</span></td>
+          <td><span class="tag new">Nuevo</span></td>
+        </tr>
+        <tr>
+          <td><span class="event-dot dot-amber"></span><strong>Pedido listo para recoger</strong></td>
+          <td>Administrador</td>
+          <td><span class="pill pill-dueno">Dueño del pedido</span></td>
+          <td><strong>Pedido listo para recoger</strong><br><span class="small">Avisa que puede pasar a pagar y retirar.</span></td>
+          <td><span class="tag new">Nuevo</span></td>
+        </tr>
+        <tr>
+          <td><span class="event-dot dot-blue"></span><strong>Cita finalizada</strong></td>
+          <td>Veterinario</td>
+          <td><span class="pill pill-dueno">Dueño de la mascota</span></td>
+          <td><strong>Cita finalizada</strong><br><span class="small">El diagnóstico ya está disponible en la app.</span></td>
+          <td><span class="tag new">Nuevo</span></td>
+        </tr>
+        <tr>
+          <td><span class="event-dot dot-gray"></span><strong>Cita agendada</strong></td>
+          <td>Dueño</td>
+          <td><span class="pill pill-vet">Veterinario asignado</span></td>
+          <td><strong>Nueva cita agendada</strong><br><span class="small">Mascota, servicio, fecha y hora.</span></td>
+          <td><span class="tag old">Ya existía</span></td>
+        </tr>
+        <tr>
+          <td><span class="event-dot dot-gray"></span><strong>Recordatorio diario</strong></td>
+          <td>Job programado de la API</td>
+          <td><span class="pill pill-dueno">Dueño</span></td>
+          <td><strong>Vacuna o cita próxima</strong><br><span class="small">Se ejecuta según la hora configurada.</span></td>
+          <td><span class="tag old">Ya existía</span></td>
+        </tr>
+        <tr>
+          <td><span class="event-dot dot-gray"></span><strong>Notificación de prueba</strong></td>
+          <td>Usuario autenticado</td>
+          <td><span class="pill pill-dueno">Él mismo</span></td>
+          <td><strong>Notificación de prueba</strong><br><span class="small">Sirve para comprobar el token y el push.</span></td>
+          <td><span class="tag old">Ya existía</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="arquitectura">
+  <div class="section-head">
+    <div class="section-num">02</div>
+    <div>
+      <h2>Arquitectura del envío</h2>
+      <p>La app nunca envía push directamente: solo registra su token FCM. La API es la que decide a quién notificar y guarda el historial en la base de datos.</p>
+    </div>
+  </div>
+
+  <p class="scroll-hint">↔ Desliza el diagrama para ver la arquitectura completa</p>
+  <div class="arch-wrap">
+    <svg class="arch" viewBox="0 0 1160 570" role="img" aria-label="Arquitectura del sistema de notificaciones" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif"><defs><filter id="arch-shadow" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F2E24" flood-opacity="0.14"/></filter><marker id="arch-ar-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#7C8B86"/></marker><marker id="arch-ar-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2E6BB0"/></marker><marker id="arch-ar-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#C77A1E"/></marker><marker id="arch-ar-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1B7F5C"/></marker></defs><rect x="30" y="215" width="190" height="130" rx="16" fill="#1B7F5C" filter="url(#arch-shadow)"/><text x="125" y="249" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="700">App Android</text><text x="125" y="271" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.86" font-size="10.5">dueño · veterinario · admin</text><text x="125" y="291" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.68" font-size="10">recibe el push</text><text x="125" y="308" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.68" font-size="10">y consulta el historial</text><rect x="300" y="55" width="390" height="440" rx="18" fill="#FFFFFF" stroke="#CFE0D9" stroke-width="1.5"/><text x="495" y="84" text-anchor="middle" fill="#0F4C3A" font-size="14" font-weight="700">API .NET 10</text><text x="495" y="101" text-anchor="middle" fill="#6B7C76" font-size="10.5">puerto 3002 · HTTPS + JWT</text><rect x="330" y="118" width="330" height="58" rx="10" fill="#F3F8F6" stroke="#D7E6DF"/><text x="345" y="142" fill="#173B30" font-size="12.5" font-weight="700">Controllers</text><text x="345" y="160" fill="#64756F" font-size="10.5">Citas · Tienda · Usuarios</text><rect x="330" y="208" width="330" height="58" rx="10" fill="#F3F8F6" stroke="#D7E6DF"/><text x="345" y="232" fill="#173B30" font-size="12.5" font-weight="700">CitasService · TiendaService</text><text x="345" y="250" fill="#64756F" font-size="10.5">detectan el evento de negocio</text><rect x="330" y="300" width="330" height="58" rx="10" fill="#F3F8F6" stroke="#D7E6DF"/><text x="345" y="324" fill="#5B3F86" font-size="12.5" font-weight="700">Notificador</text><text x="345" y="342" fill="#64756F" font-size="10.5">guarda historial y envía push</text><line x1="495" y1="176" x2="495" y2="207" stroke="#7C8B86" stroke-width="1.5" marker-end="url(#arch-ar-slate)"/><line x1="495" y1="266" x2="495" y2="299" stroke="#7C8B86" stroke-width="1.5" marker-end="url(#arch-ar-slate)"/><rect x="820" y="95" width="300" height="120" rx="14" fill="#2E6BB0" filter="url(#arch-shadow)"/><text x="970" y="126" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="700">MySQL</text><text x="970" y="149" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.9" font-size="10.5">notificaciones (historial)</text><text x="970" y="167" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.9" font-size="10.5">dispositivos (tokens FCM)</text><text x="970" y="185" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.72" font-size="10">pedidos · citas · usuarios</text><rect x="820" y="275" width="300" height="92" rx="14" fill="#C77A1E" filter="url(#arch-shadow)"/><text x="970" y="305" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="700">Firebase Admin SDK</text><text x="970" y="326" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.9" font-size="10.5">cuenta de servicio</text><text x="970" y="344" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.72" font-size="10">envío multicast</text><rect x="820" y="420" width="300" height="72" rx="14" fill="#F3B65C" filter="url(#arch-shadow)"/><text x="970" y="447" text-anchor="middle" fill="#4A2A06" font-size="14" font-weight="700">FCM · Google</text><text x="970" y="467" text-anchor="middle" fill="#6B4110" font-size="10.5">entrega al dispositivo</text><line x1="220" y1="250" x2="299" y2="250" stroke="#7C8B86" stroke-width="1.6" marker-end="url(#arch-ar-slate)"/><text x="260" y="240" text-anchor="middle" fill="#334155" font-size="10.5" font-weight="600">HTTPS + JWT</text><line x1="300" y1="282" x2="221" y2="282" stroke="#9AA7A2" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arch-ar-slate)"/><text x="260" y="298" text-anchor="middle" fill="#64756F" font-size="10">JSON</text><path d="M 660 331 H 745 V 155 H 819" fill="none" stroke="#2E6BB0" stroke-width="1.7" marker-end="url(#arch-ar-blue)"/><text x="752" y="230" fill="#2E6BB0" font-size="10.5" font-weight="600">historial</text><text x="752" y="246" fill="#2E6BB0" font-size="10.5" font-weight="600">tokens FCM</text><line x1="660" y1="331" x2="819" y2="322" stroke="#C77A1E" stroke-width="1.7" marker-end="url(#arch-ar-amber)"/><text x="700" y="316" text-anchor="middle" fill="#8A5311" font-size="10.5" font-weight="600">push</text><line x1="970" y1="367" x2="970" y2="419" stroke="#C77A1E" stroke-width="1.7" marker-end="url(#arch-ar-amber)"/><text x="980" y="398" fill="#8A5311" font-size="10.5" font-weight="600">multicast</text><path d="M 820 456 H 770 V 535 H 125 V 346" fill="none" stroke="#C77A1E" stroke-width="1.7" stroke-dasharray="6 5" marker-end="url(#arch-ar-amber)"/><text x="445" y="526" text-anchor="middle" fill="#8A5311" font-size="10.5" font-weight="700">notificación push</text><text x="445" y="553" text-anchor="middle" fill="#64756F" font-size="10">la app la muestra en la barra de notificaciones</text><text x="145" y="390" fill="#64756F" font-size="10.5">GET /api/notificaciones</text><text x="145" y="406" fill="#8A9994" font-size="10">historial dentro de la app</text></svg>
+  </div>
+  <div class="legend" aria-label="Leyenda del diagrama">
+    <span><i></i> Llamada del flujo</span>
+    <span><i class="dashed"></i> Respuesta o entrega push</span>
+    <span><i class="blue"></i> Consulta / escritura en MySQL</span>
+    <span><i class="amber"></i> Firebase y FCM</span>
+  </div>
+
+  <div class="callout">
+    <div class="callout-icon">🛡️</div>
+    <div>
+      <strong>La regla de oro: el push es “best-effort”, el historial es garantizado.</strong>
+      Primero se guarda la fila en <code>notificaciones</code>; después se intenta el push. Si Firebase falla o el usuario no tiene token, la compra o la cita igual se completan y la notificación aparece en la app.
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div class="rule">
+      <div class="num">A</div>
+      <h3>Evento de negocio</h3>
+      <p>El servicio termina su trabajo y llama al notificador. No hay un job intermedio para pedidos ni citas: el aviso sale en la misma operación.</p>
+    </div>
+    <div class="rule">
+      <div class="num">B</div>
+      <h3>Historial en MySQL</h3>
+      <p><code>Notificador</code> inserta una fila por destinatario. La app la lee con <code>GET /api/notificaciones</code>.</p>
+    </div>
+    <div class="rule">
+      <div class="num">C</div>
+      <h3>Push por Firebase</h3>
+      <p>Se buscan los tokens del usuario en <code>dispositivos</code> y se envía un multicast con el SDK de Firebase Admin.</p>
+    </div>
+  </div>
+</section>
+
+<section id="pedidos">
+  <div class="section-head">
+    <div class="section-num">03</div>
+    <div>
+      <h2>Flujos de pedidos</h2>
+      <p>Hay dos momentos distintos: cuando el cliente compra y cuando el pedido queda listo para recoger y cobrar.</p>
+    </div>
+  </div>
+
+  <div class="states">
+    <div class="states-label">Estados del pedido y punto de aviso</div>
+    <span class="state">PENDIENTE</span>
+    <span class="arrow">→</span>
+    <span class="state alert">LISTO_PARA_RECOGER</span>
+    <span class="arrow">→</span>
+    <span class="state done">ENTREGADO</span>
+    <span class="state cancel">CANCELADO</span>
+  </div>
+
+  <article class="flow" id="pedido-creado">
+    <div class="flow-head">
+      <div>
+        <span class="tag new">Nuevo</span>
+        <h3>01 · El cliente compra un producto</h3>
+        <p>Al confirmar el pedido se guardan los ítems, se descuenta stock y se avisa a todos los administradores activos.</p>
+      </div>
+      <div class="recipient"><span>Destinatario</span><strong>Administradores</strong></div>
+    </div>
+    <p class="scroll-hint">↔ Desliza el diagrama para ver la secuencia completa</p>
+    <div class="seq-wrap">
+      <svg class="seq" viewBox="0 0 1160 658" role="img" aria-label="Diagrama de secuencia del flujo de notificaciones" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif"><defs><filter id="sh-pc" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0F2E24" flood-opacity="0.16"/></filter><marker id="ar-pc-call" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#7C8B86"/></marker><marker id="ar-pc-db" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2E6BB0"/></marker><marker id="ar-pc-push" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#C77A1E"/></marker><marker id="ar-pc-return" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#9AA7A2"/></marker></defs><line x1="76.0" y1="74" x2="76.0" y2="632" stroke="#D5E0DC" stroke-width="1" stroke-dasharray="4 5"/><rect x="1.0" y="18" width="150.0" height="56" rx="11" fill="#1B7F5C" filter="url(#sh-pc)"/><text x="76.0" y="42" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">Dueño</text><text x="76.0" y="59" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.82" font-size="10" font-weight="500">app Android</text><line x1="244.0" y1="74" x2="244.0" y2="632" stroke="#D5E0DC" stroke-width="1" stroke-dasharray="4 5"/><rect x="169.0" y="18" width="150.0" height="56" rx="11" fill="#334155" filter="url(#sh-pc)"/><text x="244.0" y="42" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">API</text><text x="244.0" y="59" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.82" font-size="10" font-weight="500">TiendaController</text><line x1="412.0" y1="74" x2="412.0" y2="632" stroke="#D5E0DC" stroke-width="1" stroke-dasharray="4 5"/><rect x="337.0" y="18" width="150.0" height="56" rx="11" fill="#0F4C3A" filter="url(#sh-pc)"/><text x="412.0" y="42" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">TiendaService</text><text x="412.0" y="59" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.82" font-size="10" font-weight="500">crea el pedido</text><line x1="580.0" y1="74" x2="580.0" y2="632" stroke="#D5E0DC" stroke-width="1" stroke-dasharray="4 5"/><rect x="505.0" y="18" width="150.0" height="56" rx="11" fill="#7A5AA6" filter="url(#sh-pc)"/><text x="580.0" y="42" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">Notificador</text><text x="580.0" y="59" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.82" font-size="10" font-weight="500">historial + push</text><line x1="748.0" y1="74" x2="748.0" y2="632" stroke="#D5E0DC" stroke-width="1" stroke-dasharray="4 5"/><rect x="673.0" y="18" width="150.0" height="56" rx="11" fill="#2E6BB0" filter="url(#sh-pc)"/><text x="748.0" y="42" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">MySQL</text><text x="748.0" y="59" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.82" font-size="10" font-weight="500">pedidos · tokens</text><line x1="916.0" y1="74" x2="916.0" y2="632" stroke="#D5E0DC" stroke-width="1" stroke-dasharray="4 5"/><rect x="841.0" y="18" width="150.0" height="56" rx="11" fill="#C77A1E" filter="url(#sh-pc)"/><text x="916.0" y="42" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">FCM</text><text x="916.0" y="59" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.82" font-size="10" font-weight="500">Firebase</text><line x1="1084.0" y1="74" x2="1084.0" y2="632" stroke="#D5E0DC" stroke-width="1" stroke-dasharray="4 5"/><rect x="1009.0" y="18" width="150.0" height="56" rx="11" fill="#285A8E" filter="url(#sh-pc)"/><text x="1084.0" y="42" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">Administrador</text><text x="1084.0" y="59" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.82" font-size="10" font-weight="500">app Android</text><g><title>POST /api/pedidos</title><line x1="76.0" y1="132" x2="241.0" y2="132" stroke="#7C8B86" stroke-width="1.5" marker-end="url(#ar-pc-call)"/></g><circle cx="30" cy="132" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="135.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">1</text><text x="160.0" y="122" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">POST /api/pedidos</text><g><title>CrearPedidoAsync()</title><line x1="244.0" y1="190" x2="409.0" y2="190" stroke="#7C8B86" stroke-width="1.5" marker-end="url(#ar-pc-call)"/></g><circle cx="30" cy="190" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="193.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">2</text><text x="328.0" y="180" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">CrearPedidoAsync()</text><g><title>Guardar pedido y stock</title><line x1="412.0" y1="248" x2="745.0" y2="248" stroke="#2E6BB0" stroke-width="1.5" marker-end="url(#ar-pc-db)"/></g><circle cx="30" cy="248" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="251.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">3</text><text x="580.0" y="238" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Guardar pedido y stock</text><g><title>Notificar a cada admin</title><line x1="412.0" y1="306" x2="577.0" y2="306" stroke="#7C8B86" stroke-width="1.5" marker-end="url(#ar-pc-call)"/></g><circle cx="30" cy="306" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="309.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">4</text><text x="496.0" y="296" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Notificar a cada admin</text><g><title>INSERT historial</title><line x1="580.0" y1="364" x2="745.0" y2="364" stroke="#2E6BB0" stroke-width="1.5" marker-end="url(#ar-pc-db)"/></g><circle cx="30" cy="364" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="367.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">5</text><text x="664.0" y="354" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">INSERT historial</text><g><title>SELECT tokens FCM</title><line x1="580.0" y1="422" x2="745.0" y2="422" stroke="#2E6BB0" stroke-width="1.5" marker-end="url(#ar-pc-db)"/></g><circle cx="30" cy="422" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="425.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">6</text><text x="664.0" y="412" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">SELECT tokens FCM</text><g><title>Push multicast</title><line x1="580.0" y1="480" x2="913.0" y2="480" stroke="#C77A1E" stroke-width="1.8" marker-end="url(#ar-pc-push)"/></g><circle cx="30" cy="480" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="483.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">7</text><text x="748.0" y="470" text-anchor="middle" fill="#8A5311" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Push multicast</text><g><title>Notificación push</title><line x1="916.0" y1="538" x2="1081.0" y2="538" stroke="#C77A1E" stroke-width="1.8" marker-end="url(#ar-pc-push)"/></g><circle cx="30" cy="538" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="541.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">8</text><text x="1000.0" y="528" text-anchor="middle" fill="#8A5311" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Notificación push</text><g><title>201 Created</title><line x1="244.0" y1="596" x2="79.0" y2="596" stroke="#9AA7A2" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#ar-pc-return)"/></g><circle cx="30" cy="596" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="599.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">9</text><text x="160.0" y="586" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">201 Created</text></svg>
+    </div>
+    <div class="flow-notes">
+      <div>
+        <h4>Qué dispara el aviso</h4>
+        <ul>
+          <li><code>POST /api/pedidos</code> con rol Dueño.</li>
+          <li>Se ejecuta después de guardar el pedido y descontar stock.</li>
+          <li>Se consultan todos los usuarios con rol <code>Administrador</code> y <code>Activo = true</code>.</li>
+          <li>Se crea una notificación en el historial por cada administrador.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Mensaje real</h4>
+        <p><strong>Nuevo pedido recibido</strong></p>
+        <p class="quote">“María López realizó el pedido #12 por L 451.50. Productos: 2x Collar, 1x Alimento.”</p>
+        <p class="small" style="margin-top:9px">Si un administrador no tiene token, igual verá el aviso en la campana de la app.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="flow" id="pedido-listo">
+    <div class="flow-head">
+      <div>
+        <span class="tag new">Nuevo</span>
+        <h3>02 · El pedido está listo para recoger</h3>
+        <p>Cuando el administrador cambia el estado a <code>LISTO_PARA_RECOGER</code>, el dueño recibe el aviso para pasar a pagar y retirar.</p>
+      </div>
+      <div class="recipient"><span>Destinatario</span><strong>Dueño del pedido</strong></div>
+    </div>
+    <p class="scroll-hint">↔ Desliza el diagrama para ver la secuencia completa</p>
+    <div class="seq-wrap">
+      <svg class="seq" viewBox="0 0 1160 658" role="img" aria-label="Diagrama de secuencia del flujo de notificaciones" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif"><defs><filter id="sh-pl" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0F2E24" flood-opacity="0.16"/></filter><marker id="ar-pl-call" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#7C8B86"/></marker><marker id="ar-pl-db" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2E6BB0"/></marker><marker id="ar-pl-push" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#C77A1E"/></marker><marker id="ar-pl-return" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#9AA7A2"/></marker></defs><line x1="76.0" y1="74" x2="76.0" y2="632" stroke="#D5E0DC" stroke-width="1" stroke-dasharray="4 5"/><rect x="1.0" y="18" width="150.0" height="56" rx="11" fill="#285A8E" filter="url(#sh-pl)"/><text x="76.0" y="42" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">Administrador</text><text x="76.0" y="59" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.82" font-size="10" font-weight="500">app Android</text><line x1="244.0" y1="74" x2="244.0" y2="632" stroke="#D5E0DC" stroke-width="1" stroke-dasharray="4 5"/><rect x="169.0" y="18" width="150.0" height="56" rx="11" fill="#334155" filter="url(#sh-pl)"/><text x="244.0" y="42" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">API</text><text x="244.0" y="59" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.82" font-size="10" font-weight="500">TiendaController</text><line x1="412.0" y1="74" x2="412.0" y2="632" stroke="#D5E0DC" stroke-width="1" stroke-dasharray="4 5"/><rect x="337.0" y="18" width="150.0" height="56" rx="11" fill="#0F4C3A" filter="url(#sh-pl)"/><text x="412.0" y="42" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">TiendaService</text><text x="412.0" y="59" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.82" font-size="10" font-weight="500">cambia el estado</text><line x1="580.0" y1="74" x2="580.0" y2="632" stroke="#D5E0DC" stroke-width="1" stroke-dasharray="4 5"/><rect x="505.0" y="18" width="150.0" height="56" rx="11" fill="#7A5AA6" filter="url(#sh-pl)"/><text x="580.0" y="42" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">Notificador</text><text x="580.0" y="59" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.82" font-size="10" font-weight="500">historial + push</text><line x1="748.0" y1="74" x2="748.0" y2="632" stroke="#D5E0DC" stroke-width="1" stroke-dasharray="4 5"/><rect x="673.0" y="18" width="150.0" height="56" rx="11" fill="#2E6BB0" filter="url(#sh-pl)"/><text x="748.0" y="42" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">MySQL</text><text x="748.0" y="59" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.82" font-size="10" font-weight="500">pedidos · tokens</text><line x1="916.0" y1="74" x2="916.0" y2="632" stroke="#D5E0DC" stroke-width="1" stroke-dasharray="4 5"/><rect x="841.0" y="18" width="150.0" height="56" rx="11" fill="#C77A1E" filter="url(#sh-pl)"/><text x="916.0" y="42" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">FCM</text><text x="916.0" y="59" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.82" font-size="10" font-weight="500">Firebase</text><line x1="1084.0" y1="74" x2="1084.0" y2="632" stroke="#D5E0DC" stroke-width="1" stroke-dasharray="4 5"/><rect x="1009.0" y="18" width="150.0" height="56" rx="11" fill="#1B7F5C" filter="url(#sh-pl)"/><text x="1084.0" y="42" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">Dueño</text><text x="1084.0" y="59" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.82" font-size="10" font-weight="500">app Android</text><g><title>PATCH /pedidos/{id} /estado</title><line x1="76.0" y1="132" x2="241.0" y2="132" stroke="#7C8B86" stroke-width="1.5" marker-end="url(#ar-pl-call)"/></g><circle cx="30" cy="132" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="135.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">1</text><text x="160.0" y="108" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">PATCH /pedidos/{id}</text><text x="160.0" y="122" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">/estado</text><g><title>CambiarEstadoAsync()</title><line x1="244.0" y1="190" x2="409.0" y2="190" stroke="#7C8B86" stroke-width="1.5" marker-end="url(#ar-pl-call)"/></g><circle cx="30" cy="190" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="193.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">2</text><text x="328.0" y="180" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">CambiarEstadoAsync()</text><g><title>Estado = LISTO_PARA_RECOGER</title><line x1="412.0" y1="248" x2="745.0" y2="248" stroke="#2E6BB0" stroke-width="1.5" marker-end="url(#ar-pl-db)"/></g><circle cx="30" cy="248" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="251.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">3</text><text x="580.0" y="224" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Estado =</text><text x="580.0" y="238" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">LISTO_PARA_RECOGER</text><g><title>Notificar al dueño</title><line x1="412.0" y1="306" x2="577.0" y2="306" stroke="#7C8B86" stroke-width="1.5" marker-end="url(#ar-pl-call)"/></g><circle cx="30" cy="306" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="309.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">4</text><text x="496.0" y="296" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Notificar al dueño</text><g><title>INSERT historial</title><line x1="580.0" y1="364" x2="745.0" y2="364" stroke="#2E6BB0" stroke-width="1.5" marker-end="url(#ar-pl-db)"/></g><circle cx="30" cy="364" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="367.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">5</text><text x="664.0" y="354" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">INSERT historial</text><g><title>SELECT tokens FCM</title><line x1="580.0" y1="422" x2="745.0" y2="422" stroke="#2E6BB0" stroke-width="1.5" marker-end="url(#ar-pl-db)"/></g><circle cx="30" cy="422" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="425.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">6</text><text x="664.0" y="412" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">SELECT tokens FCM</text><g><title>Push al dueño</title><line x1="580.0" y1="480" x2="913.0" y2="480" stroke="#C77A1E" stroke-width="1.8" marker-end="url(#ar-pl-push)"/></g><circle cx="30" cy="480" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="483.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">7</text><text x="748.0" y="470" text-anchor="middle" fill="#8A5311" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Push al dueño</text><g><title>Pedido listo</title><line x1="916.0" y1="538" x2="1081.0" y2="538" stroke="#C77A1E" stroke-width="1.8" marker-end="url(#ar-pl-push)"/></g><circle cx="30" cy="538" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="541.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">8</text><text x="1000.0" y="528" text-anchor="middle" fill="#8A5311" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Pedido listo</text><g><title>200 OK</title><line x1="244.0" y1="596" x2="79.0" y2="596" stroke="#9AA7A2" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#ar-pl-return)"/></g><circle cx="30" cy="596" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="599.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">9</text><text x="160.0" y="586" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">200 OK</text></svg>
+    </div>
+    <div class="flow-notes">
+      <div>
+        <h4>Qué dispara el aviso</h4>
+        <ul>
+          <li><code>PATCH /api/pedidos/{id}/estado</code> con <code>{ "estado": "LISTO_PARA_RECOGER" }</code>.</li>
+          <li>Solo se notifica si la transición de estado es válida.</li>
+          <li>No se envía aviso al pasar a <code>ENTREGADO</code> ni a <code>CANCELADO</code>.</li>
+          <li>El destinatario es <code>pedido.ClienteId</code>.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Mensaje real</h4>
+        <p><strong>Pedido listo para recoger</strong></p>
+        <p class="quote">“Tu pedido #12 está listo para recoger. Puedes pasar a pagar y retirarlo. Total: L 451.50.”</p>
+        <p class="small" style="margin-top:9px">El cobro se registra aparte; el aviso no marca el pedido como entregado.</p>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section id="citas">
+  <div class="section-head">
+    <div class="section-num">04</div>
+    <div>
+      <h2>Flujos de citas</h2>
+      <p>El veterinario recibe el aviso cuando se agenda una cita. El dueño recibe el aviso cuando esa cita termina y el diagnóstico queda disponible.</p>
+    </div>
+  </div>
+
+  <div class="states">
+    <div class="states-label">Estados de la cita y punto de aviso</div>
+    <span class="state">PENDIENTE</span>
+    <span class="arrow">→</span>
+    <span class="state">CONFIRMADA</span>
+    <span class="arrow">→</span>
+    <span class="state">EN_CONSULTA</span>
+    <span class="arrow">→</span>
+    <span class="state alert">ATENDIDA</span>
+    <span class="state cancel">CANCELADA</span>
+  </div>
+
+  <article class="flow" id="cita-finalizada">
+    <div class="flow-head">
+      <div>
+        <span class="tag new">Nuevo</span>
+        <h3>03 · La cita de la mascota finaliza</h3>
+        <p>Al registrar la consulta, la cita pasa a <code>ATENDIDA</code> y el dueño recibe el aviso de que el diagnóstico ya está en la app.</p>
+      </div>
+      <div class="recipient"><span>Destinatario</span><strong>Dueño de la mascota</strong></div>
+    </div>
+    <p class="scroll-hint">↔ Desliza el diagrama para ver la secuencia completa</p>
+    <div class="seq-wrap">
+      <svg class="seq" viewBox="0 0 1160 658" role="img" aria-label="Diagrama de secuencia del flujo de notificaciones" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif"><defs><filter id="sh-cf" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0F2E24" flood-opacity="0.16"/></filter><marker id="ar-cf-call" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#7C8B86"/></marker><marker id="ar-cf-db" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2E6BB0"/></marker><marker id="ar-cf-push" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#C77A1E"/></marker><marker id="ar-cf-return" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#9AA7A2"/></marker></defs><line x1="76.0" y1="74" x2="76.0" y2="632" stroke="#D5E0DC" stroke-width="1" stroke-dasharray="4 5"/><rect x="1.0" y="18" width="150.0" height="56" rx="11" fill="#2A7C7C" filter="url(#sh-cf)"/><text x="76.0" y="42" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">Veterinario</text><text x="76.0" y="59" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.82" font-size="10" font-weight="500">app Android</text><line x1="244.0" y1="74" x2="244.0" y2="632" stroke="#D5E0DC" stroke-width="1" stroke-dasharray="4 5"/><rect x="169.0" y="18" width="150.0" height="56" rx="11" fill="#334155" filter="url(#sh-cf)"/><text x="244.0" y="42" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">API</text><text x="244.0" y="59" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.82" font-size="10" font-weight="500">CitasController</text><line x1="412.0" y1="74" x2="412.0" y2="632" stroke="#D5E0DC" stroke-width="1" stroke-dasharray="4 5"/><rect x="337.0" y="18" width="150.0" height="56" rx="11" fill="#0F4C3A" filter="url(#sh-cf)"/><text x="412.0" y="42" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">CitasService</text><text x="412.0" y="59" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.82" font-size="10" font-weight="500">cierra la cita</text><line x1="580.0" y1="74" x2="580.0" y2="632" stroke="#D5E0DC" stroke-width="1" stroke-dasharray="4 5"/><rect x="505.0" y="18" width="150.0" height="56" rx="11" fill="#7A5AA6" filter="url(#sh-cf)"/><text x="580.0" y="42" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">Notificador</text><text x="580.0" y="59" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.82" font-size="10" font-weight="500">historial + push</text><line x1="748.0" y1="74" x2="748.0" y2="632" stroke="#D5E0DC" stroke-width="1" stroke-dasharray="4 5"/><rect x="673.0" y="18" width="150.0" height="56" rx="11" fill="#2E6BB0" filter="url(#sh-cf)"/><text x="748.0" y="42" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">MySQL</text><text x="748.0" y="59" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.82" font-size="10" font-weight="500">citas · tokens</text><line x1="916.0" y1="74" x2="916.0" y2="632" stroke="#D5E0DC" stroke-width="1" stroke-dasharray="4 5"/><rect x="841.0" y="18" width="150.0" height="56" rx="11" fill="#C77A1E" filter="url(#sh-cf)"/><text x="916.0" y="42" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">FCM</text><text x="916.0" y="59" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.82" font-size="10" font-weight="500">Firebase</text><line x1="1084.0" y1="74" x2="1084.0" y2="632" stroke="#D5E0DC" stroke-width="1" stroke-dasharray="4 5"/><rect x="1009.0" y="18" width="150.0" height="56" rx="11" fill="#1B7F5C" filter="url(#sh-cf)"/><text x="1084.0" y="42" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">Dueño</text><text x="1084.0" y="59" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.82" font-size="10" font-weight="500">app Android</text><g><title>POST /citas/{id} /consulta</title><line x1="76.0" y1="132" x2="241.0" y2="132" stroke="#7C8B86" stroke-width="1.5" marker-end="url(#ar-cf-call)"/></g><circle cx="30" cy="132" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="135.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">1</text><text x="160.0" y="108" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">POST /citas/{id}</text><text x="160.0" y="122" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">/consulta</text><g><title>RegistrarConsultaAsync()</title><line x1="244.0" y1="190" x2="409.0" y2="190" stroke="#7C8B86" stroke-width="1.5" marker-end="url(#ar-cf-call)"/></g><circle cx="30" cy="190" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="193.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">2</text><text x="328.0" y="180" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">RegistrarConsultaAsync()</text><g><title>Cita = ATENDIDA + consulta</title><line x1="412.0" y1="248" x2="745.0" y2="248" stroke="#2E6BB0" stroke-width="1.5" marker-end="url(#ar-cf-db)"/></g><circle cx="30" cy="248" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="251.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">3</text><text x="580.0" y="224" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Cita = ATENDIDA</text><text x="580.0" y="238" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">+ consulta</text><g><title>Notificar al dueño</title><line x1="412.0" y1="306" x2="577.0" y2="306" stroke="#7C8B86" stroke-width="1.5" marker-end="url(#ar-cf-call)"/></g><circle cx="30" cy="306" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="309.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">4</text><text x="496.0" y="296" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Notificar al dueño</text><g><title>INSERT historial</title><line x1="580.0" y1="364" x2="745.0" y2="364" stroke="#2E6BB0" stroke-width="1.5" marker-end="url(#ar-cf-db)"/></g><circle cx="30" cy="364" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="367.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">5</text><text x="664.0" y="354" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">INSERT historial</text><g><title>SELECT tokens FCM</title><line x1="580.0" y1="422" x2="745.0" y2="422" stroke="#2E6BB0" stroke-width="1.5" marker-end="url(#ar-cf-db)"/></g><circle cx="30" cy="422" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="425.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">6</text><text x="664.0" y="412" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">SELECT tokens FCM</text><g><title>Push al dueño</title><line x1="580.0" y1="480" x2="913.0" y2="480" stroke="#C77A1E" stroke-width="1.8" marker-end="url(#ar-cf-push)"/></g><circle cx="30" cy="480" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="483.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">7</text><text x="748.0" y="470" text-anchor="middle" fill="#8A5311" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Push al dueño</text><g><title>Cita finalizada</title><line x1="916.0" y1="538" x2="1081.0" y2="538" stroke="#C77A1E" stroke-width="1.8" marker-end="url(#ar-cf-push)"/></g><circle cx="30" cy="538" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="541.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">8</text><text x="1000.0" y="528" text-anchor="middle" fill="#8A5311" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Cita finalizada</text><g><title>201 Created</title><line x1="244.0" y1="596" x2="79.0" y2="596" stroke="#9AA7A2" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#ar-cf-return)"/></g><circle cx="30" cy="596" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="599.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">9</text><text x="160.0" y="586" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">201 Created</text></svg>
+    </div>
+    <div class="flow-notes">
+      <div>
+        <h4>Qué dispara el aviso</h4>
+        <ul>
+          <li><code>POST /api/citas/{id}/consulta</code> con rol Veterinario.</li>
+          <li>También se dispara desde <code>PATCH /api/citas/{id}/observaciones</code> si eso cierra la cita.</li>
+          <li>Solo si la cita pasa de <code>PENDIENTE</code>, <code>CONFIRMADA</code> o <code>EN_CONSULTA</code> a <code>ATENDIDA</code>.</li>
+          <li>El destinatario es <code>cita.Mascota.DuenoId</code>.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Mensaje real</h4>
+        <p><strong>Cita finalizada</strong></p>
+        <p class="quote">“La cita de Firulais con Dra. Ana (Consulta general) del 2026-12-04 a las 09:00 ha finalizado. Ya puedes ver el diagnóstico y tratamiento en la app.”</p>
+        <p class="small" style="margin-top:9px">Si la cita ya estaba atendida, el aviso no se repite.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="flow" id="cita-agendada">
+    <div class="flow-head">
+      <div>
+        <span class="tag old">Ya existía</span>
+        <h3>04 · El dueño agenda una cita</h3>
+        <p>Al crear la cita se avisa al veterinario asignado. El dueño no recibe push en ese momento; recibirá el recordatorio y el aviso de finalización.</p>
+      </div>
+      <div class="recipient"><span>Destinatario</span><strong>Veterinario asignado</strong></div>
+    </div>
+    <p class="scroll-hint">↔ Desliza el diagrama para ver la secuencia completa</p>
+    <div class="seq-wrap">
+      <svg class="seq" viewBox="0 0 1160 658" role="img" aria-label="Diagrama de secuencia del flujo de notificaciones" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif"><defs><filter id="sh-ca" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0F2E24" flood-opacity="0.16"/></filter><marker id="ar-ca-call" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#7C8B86"/></marker><marker id="ar-ca-db" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2E6BB0"/></marker><marker id="ar-ca-push" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#C77A1E"/></marker><marker id="ar-ca-return" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#9AA7A2"/></marker></defs><line x1="76.0" y1="74" x2="76.0" y2="632" stroke="#D5E0DC" stroke-width="1" stroke-dasharray="4 5"/><rect x="1.0" y="18" width="150.0" height="56" rx="11" fill="#1B7F5C" filter="url(#sh-ca)"/><text x="76.0" y="42" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">Dueño</text><text x="76.0" y="59" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.82" font-size="10" font-weight="500">app Android</text><line x1="244.0" y1="74" x2="244.0" y2="632" stroke="#D5E0DC" stroke-width="1" stroke-dasharray="4 5"/><rect x="169.0" y="18" width="150.0" height="56" rx="11" fill="#334155" filter="url(#sh-ca)"/><text x="244.0" y="42" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">API</text><text x="244.0" y="59" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.82" font-size="10" font-weight="500">CitasController</text><line x1="412.0" y1="74" x2="412.0" y2="632" stroke="#D5E0DC" stroke-width="1" stroke-dasharray="4 5"/><rect x="337.0" y="18" width="150.0" height="56" rx="11" fill="#0F4C3A" filter="url(#sh-ca)"/><text x="412.0" y="42" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">CitasService</text><text x="412.0" y="59" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.82" font-size="10" font-weight="500">agenda la cita</text><line x1="580.0" y1="74" x2="580.0" y2="632" stroke="#D5E0DC" stroke-width="1" stroke-dasharray="4 5"/><rect x="505.0" y="18" width="150.0" height="56" rx="11" fill="#7A5AA6" filter="url(#sh-ca)"/><text x="580.0" y="42" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">Notificador</text><text x="580.0" y="59" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.82" font-size="10" font-weight="500">historial + push</text><line x1="748.0" y1="74" x2="748.0" y2="632" stroke="#D5E0DC" stroke-width="1" stroke-dasharray="4 5"/><rect x="673.0" y="18" width="150.0" height="56" rx="11" fill="#2E6BB0" filter="url(#sh-ca)"/><text x="748.0" y="42" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">MySQL</text><text x="748.0" y="59" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.82" font-size="10" font-weight="500">citas · tokens</text><line x1="916.0" y1="74" x2="916.0" y2="632" stroke="#D5E0DC" stroke-width="1" stroke-dasharray="4 5"/><rect x="841.0" y="18" width="150.0" height="56" rx="11" fill="#C77A1E" filter="url(#sh-ca)"/><text x="916.0" y="42" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">FCM</text><text x="916.0" y="59" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.82" font-size="10" font-weight="500">Firebase</text><line x1="1084.0" y1="74" x2="1084.0" y2="632" stroke="#D5E0DC" stroke-width="1" stroke-dasharray="4 5"/><rect x="1009.0" y="18" width="150.0" height="56" rx="11" fill="#2A7C7C" filter="url(#sh-ca)"/><text x="1084.0" y="42" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">Veterinario</text><text x="1084.0" y="59" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.82" font-size="10" font-weight="500">app Android</text><g><title>POST /api/citas</title><line x1="76.0" y1="132" x2="241.0" y2="132" stroke="#7C8B86" stroke-width="1.5" marker-end="url(#ar-ca-call)"/></g><circle cx="30" cy="132" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="135.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">1</text><text x="160.0" y="122" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">POST /api/citas</text><g><title>AgendarAsync()</title><line x1="244.0" y1="190" x2="409.0" y2="190" stroke="#7C8B86" stroke-width="1.5" marker-end="url(#ar-ca-call)"/></g><circle cx="30" cy="190" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="193.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">2</text><text x="328.0" y="180" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">AgendarAsync()</text><g><title>Guardar cita</title><line x1="412.0" y1="248" x2="745.0" y2="248" stroke="#2E6BB0" stroke-width="1.5" marker-end="url(#ar-ca-db)"/></g><circle cx="30" cy="248" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="251.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">3</text><text x="580.0" y="238" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Guardar cita</text><g><title>Notificar al veterinario</title><line x1="412.0" y1="306" x2="577.0" y2="306" stroke="#7C8B86" stroke-width="1.5" marker-end="url(#ar-ca-call)"/></g><circle cx="30" cy="306" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="309.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">4</text><text x="496.0" y="296" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Notificar al veterinario</text><g><title>INSERT historial</title><line x1="580.0" y1="364" x2="745.0" y2="364" stroke="#2E6BB0" stroke-width="1.5" marker-end="url(#ar-ca-db)"/></g><circle cx="30" cy="364" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="367.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">5</text><text x="664.0" y="354" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">INSERT historial</text><g><title>SELECT tokens FCM</title><line x1="580.0" y1="422" x2="745.0" y2="422" stroke="#2E6BB0" stroke-width="1.5" marker-end="url(#ar-ca-db)"/></g><circle cx="30" cy="422" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="425.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">6</text><text x="664.0" y="412" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">SELECT tokens FCM</text><g><title>Push al veterinario</title><line x1="580.0" y1="480" x2="913.0" y2="480" stroke="#C77A1E" stroke-width="1.8" marker-end="url(#ar-ca-push)"/></g><circle cx="30" cy="480" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="483.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">7</text><text x="748.0" y="470" text-anchor="middle" fill="#8A5311" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Push al veterinario</text><g><title>Nueva cita agendada</title><line x1="916.0" y1="538" x2="1081.0" y2="538" stroke="#C77A1E" stroke-width="1.8" marker-end="url(#ar-ca-push)"/></g><circle cx="30" cy="538" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="541.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">8</text><text x="1000.0" y="528" text-anchor="middle" fill="#8A5311" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Nueva cita agendada</text><g><title>201 Created</title><line x1="244.0" y1="596" x2="79.0" y2="596" stroke="#9AA7A2" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#ar-ca-return)"/></g><circle cx="30" cy="596" r="11" fill="#F0F5F3" stroke="#D5E0DC" stroke-width="1"/><text x="30" y="599.6" text-anchor="middle" fill="#6B7C76" font-size="10.5" font-weight="700">9</text><text x="160.0" y="586" text-anchor="middle" fill="#334155" font-size="12" font-weight="600" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">201 Created</text></svg>
+    </div>
+    <div class="flow-notes">
+      <div>
+        <h4>Qué dispara el aviso</h4>
+        <ul>
+          <li><code>POST /api/citas</code> con rol Dueño.</li>
+          <li>Se ejecuta después de guardar la cita y validar el horario.</li>
+          <li>El destinatario es el veterinario elegido para la cita.</li>
+          <li>El dueño recibe otros avisos por recordatorio diario y al finalizar la cita.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Mensaje real</h4>
+        <p><strong>Nueva cita agendada</strong></p>
+        <p class="quote">“Firulais tiene cita de Consulta general el 2026-12-04 a las 09:00.”</p>
+        <p class="small" style="margin-top:9px">El aviso también queda en el historial del veterinario si no tiene un dispositivo con token.</p>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section id="reglas">
+  <div class="section-head">
+    <div class="section-num">05</div>
+    <div>
+      <h2>Reglas que hacen confiable el flujo</h2>
+      <p>Estas decisiones explican por qué una notificación puede fallar sin romper la operación principal, y qué hacer cuando el push no llega.</p>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div class="rule">
+      <div class="num">01</div>
+      <h3>La operación nunca falla por el push</h3>
+      <p>Cada envío está dentro de <code>try/catch</code>. Si Firebase lanza un error, se registra en el log y el pedido o la cita siguen su curso.</p>
+    </div>
+    <div class="rule">
+      <div class="num">02</div>
+      <h3>El historial se guarda siempre</h3>
+      <p><code>Notificador</code> inserta en <code>notificaciones</code> antes de buscar tokens. Aunque no haya push, la app muestra el aviso en la campana.</p>
+    </div>
+    <div class="rule">
+      <div class="num">03</div>
+      <h3>Un dispositivo, un dueño</h3>
+      <p>El token FCM se guarda asociado al usuario. Si el mismo teléfono inicia sesión con otra cuenta, el token pasa al último usuario.</p>
+    </div>
+    <div class="rule">
+      <div class="num">04</div>
+      <h3>Los tokens inválidos se limpian</h3>
+      <p>Si FCM responde <code>Unregistered</code>, <code>InvalidArgument</code> o <code>SenderIdMismatch</code>, el token se elimina de <code>dispositivos</code>.</p>
+    </div>
+    <div class="rule">
+      <div class="num">05</div>
+      <h3>Solo administradores activos</h3>
+      <p>La consulta <code>PorRolAsync(Roles.Administrador)</code> filtra por <code>Activo = true</code>: un administrador deshabilitado no recibe pedidos.</p>
+    </div>
+    <div class="rule">
+      <div class="num">06</div>
+      <h3>Sin Play Services no hay push</h3>
+      <p>El dispositivo o emulador necesita Google Play Services y, en Android 13+, el permiso <code>POST_NOTIFICATIONS</code>. El historial igual funciona.</p>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <div class="callout-icon">⚠️</div>
+    <div>
+      <strong>El push se envía al usuario que tenga el token registrado en ese teléfono.</strong>
+      Si el administrador nunca inició sesión en un dispositivo con Play Services, no habrá push para él; la notificación quedará en el historial de la base de datos.
+    </div>
+  </div>
+</section>
+
+<section id="codigo">
+  <div class="section-head">
+    <div class="section-num">06</div>
+    <div>
+      <h2>Dónde vive cada pieza</h2>
+      <p>Mapa rápido para encontrar el disparador, el historial, el envío y la recepción en Android.</p>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="code-table">
+      <thead>
+        <tr><th>Archivo</th><th>Responsabilidad</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>api/src/PetCare.Application/Servicios/TiendaService.cs</td>
+          <td>Notifica a los administradores al crear un pedido y al dueño al pasar a <code>LISTO_PARA_RECOGER</code>.</td>
+        </tr>
+        <tr>
+          <td>api/src/PetCare.Application/Servicios/CitasService.cs</td>
+          <td>Notifica al veterinario al agendar y al dueño cuando la cita queda <code>ATENDIDA</code>.</td>
+        </tr>
+        <tr>
+          <td>api/src/PetCare.Application/Servicios/Notificador.cs</td>
+          <td>Inserta el historial, busca tokens, envía el push y limpia tokens inválidos.</td>
+        </tr>
+        <tr>
+          <td>api/src/PetCare.Infrastructure/Services/PushFcm.cs</td>
+          <td>Implementa Firebase Admin SDK, el multicast y el canal <code>petcare_recordatorios</code>.</td>
+        </tr>
+        <tr>
+          <td>api/src/PetCare.Application/Abstracciones/Repositorios.cs</td>
+          <td>Define <code>PorRolAsync</code> para obtener los administradores activos.</td>
+        </tr>
+        <tr>
+          <td>api/src/PetCare.Infrastructure/Persistence/Repositorios.cs</td>
+          <td>Consulta usuarios por rol, tokens por usuario y guarda o elimina dispositivos.</td>
+        </tr>
+        <tr>
+          <td>mobile/src/main/java/com/uth/proyectofinal/push/PushRegistrar.kt</td>
+          <td>Registra el token FCM al iniciar sesión o al renovarse.</td>
+        </tr>
+        <tr>
+          <td>mobile/src/main/java/com/uth/proyectofinal/push/FcmService.kt</td>
+          <td>Recibe el push y lo muestra como notificación del sistema.</td>
+        </tr>
+        <tr>
+          <td>mobile/src/main/java/com/uth/proyectofinal/push/PushNotifications.kt</td>
+          <td>Configura el canal, el permiso de Android 13+ y abre la pantalla de notificaciones al tocar.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="probar">
+  <div class="section-head">
+    <div class="section-num">07</div>
+    <div>
+      <h2>Cómo comprobarlo</h2>
+      <p>La forma más rápida de validar el flujo completo es iniciar sesión con el destinatario, provocar el evento y revisar la campana y el push.</p>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Acción</th><th>Método y ruta</th><th>Rol</th><th>Resultado esperado</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Crear un pedido</td>
+          <td><span class="endpoint post">POST</span> <code>/api/pedidos</code></td>
+          <td>Dueño</td>
+          <td>Push a todos los administradores activos.</td>
+        </tr>
+        <tr>
+          <td>Marcar pedido listo</td>
+          <td><span class="endpoint patch">PATCH</span> <code>/api/pedidos/{id}/estado</code></td>
+          <td>Administrador</td>
+          <td>Push al dueño con el total a pagar.</td>
+        </tr>
+        <tr>
+          <td>Registrar la consulta</td>
+          <td><span class="endpoint post">POST</span> <code>/api/citas/{id}/consulta</code></td>
+          <td>Veterinario</td>
+          <td>Push al dueño; la cita queda <code>ATENDIDA</code>.</td>
+        </tr>
+        <tr>
+          <td>Probar solo el push</td>
+          <td><span class="endpoint post">POST</span> <code>/api/notificaciones/prueba</code></td>
+          <td>Cualquier usuario</td>
+          <td>Push de prueba al propio dispositivo.</td>
+        </tr>
+        <tr>
+          <td>Ver el historial</td>
+          <td><span class="endpoint get">GET</span> <code>/api/notificaciones</code></td>
+          <td>Cualquier usuario</td>
+          <td>Últimas 100 notificaciones del usuario.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <ol class="steps">
+    <li>Inicia sesión en la app con el usuario que debe recibir el aviso; así se registra su token FCM en <code>dispositivos</code>.</li>
+    <li>Provoca el evento con el endpoint correspondiente o usa <code>POST /api/notificaciones/prueba</code> para validar solo el push.</li>
+    <li>Revisa la campana de la app: la notificación debe aparecer aunque el push no haya llegado.</li>
+    <li>Si no llega el push, revisa que el dispositivo tenga Google Play Services, el permiso de notificaciones y un token vigente en MySQL.</li>
+    <li>En producción, confirma que la API tenga el archivo <code>firebase-service-account.json</code> y que el proyecto de Firebase coincida con el de la app.</li>
+  </ol>
+
+  <div class="callout">
+    <div class="callout-icon">✅</div>
+    <div>
+      <strong>Prueba mínima recomendada.</strong>
+      Ejecuta <code>POST /api/notificaciones/prueba</code> con el usuario destinatario. Si el push llega y la fila aparece en el historial, el token, el canal y Firebase están bien configurados.
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div><strong>PetCare HN</strong> · Proyecto 12 · PMOI-0602 · Grupo 5</div>
+  <div>Documento generado el 4 de diciembre de 2026 · API .NET 10 + Firebase Cloud Messaging</div>
+</footer>
+
+</div>
+</body>
+</html>

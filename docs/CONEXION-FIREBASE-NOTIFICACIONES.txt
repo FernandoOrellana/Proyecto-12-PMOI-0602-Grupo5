@@ -6,6 +6,7 @@
  Alcance  : App Android (Kotlin/Compose) + API .NET + Firebase Cloud Messaging
  Nota     : En la solicitud se escribio "cotificacion/cotizacion"; por el
             contexto del proyecto se interpreta como "notificacion".
+ Diagrama : docs/FLUJO-NOTIFICACIONES.html (version visual e imprimible)
 ================================================================================
 
 
